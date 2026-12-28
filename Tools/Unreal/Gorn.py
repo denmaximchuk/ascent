@@ -52,17 +52,17 @@ def environment():
         for index,(x,y,z,*_) in enumerate(items):
             tint = noir.SODIUM
             if zone=="Station":
-                power,radius,tint = 49,9,(1,.82,.59)
+                power,radius,tint = 83,10,(1,.94,.81)
             elif z==2.67:
-                power,radius = 10,5.2
+                power,radius = 17,6.1
             elif z==3.33:
                 if index%3 and abs(x+47)>1:
                     continue
-                power,radius = 9,6
+                power,radius = 17,7
             elif z==5.04:
-                power,radius,tint = 32,10,(.63,.88,1)
+                power,radius,tint = 71,13,(.88,.94,1)
             else:
-                power,radius = 108,16
+                power,radius = 192,18
             noir.fixture(spawn,x,y,z+.006*(y+100)-.27,power,radius,tint)
     for name,x,y,z,volume,distance in [
             ("GornWind",0,0,3,.26,0),("Plant",96,-109,12,.32,285),
@@ -81,7 +81,7 @@ def build():
     import District
     new_map()
     environment()
-    shapes = {k:lib.load_asset("/Engine/BasicShapes/"+k) for k in ("Cube","Cylinder","Sphere","Cone")}
+    shapes = {k:lib.load_asset("/Engine/BasicShapes/"+k) for k in ("Cube","Cylinder","Sphere","Cone","Plane")}
     for (zone, surface, shape, solid), items in District.groups.items():
         transforms = [u.Transform(location=V(x*100,y*100,z*100),rotation=R(yaw=yaw,pitch=pitch,roll=roll),scale=V(w,d,h))
                       for x,y,z,w,d,h,yaw,pitch,roll in items]

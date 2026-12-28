@@ -28,8 +28,6 @@ def make(name, tint, texture=None, size=300, rough=.78, metal=0, glow=0, floor=F
     key = "M_"+name
     if lib.does_asset_exist(folder+"/"+key):
         m = lib.load_asset(folder+"/"+key)
-        if name not in ("Overcast","Wet","Asphalt","Puddle","Warm","Lamp","Brick","Panel","Concrete","PanelGrey","Sage","Tin","Blue","Oxide","Window","Glass","Pale","Cream","Teal","Amber","Smoke","Vapour","Dust"):
-            return
         mel.delete_all_material_expressions(m)
     else:
         m = tools.create_asset(key,folder,u.Material,u.MaterialFactoryNew())
@@ -56,19 +54,40 @@ def make(name, tint, texture=None, size=300, rough=.78, metal=0, glow=0, floor=F
     base = node("Constant3Vector",constant=u.LinearColor(*tint,1))
     if texture:
         img = node("TextureSample",texture=lib.load_asset(folder+"/T_"+texture))
-        if texture!="Sky":
+        if name!="Overcast" and not texture.startswith("Form"):
             xyz = node("WorldPosition")
             def axis(r=False,g=False,b=False):
                 mask = node("ComponentMask",r=r,g=g,b=b,a=False)
                 link(xyz,mask,"")
                 return mask
             uv = axis(True,True) if floor else pair("AppendVector",pair("Add",axis(True),axis(g=True)),axis(b=True))
+            if not floor:
+                horizontal=node("ComponentMask",r=False,g=False,b=True,a=False)
+                link(node("PixelNormalWS"),horizontal,"")
+                weight=node("Abs")
+                link(horizontal,weight,"")
+                blend=node("LinearInterpolate")
+                link(uv,blend,"A")
+                link(axis(True,True),blend,"B")
+                link(weight,blend,"Alpha")
+                uv=blend
             link(pair("Divide",uv,node("Constant",r=float(size))),img,"UVs")
-        base = pair("Multiply",img,base)
+        grain=img
+        # Reserve paper-white for the illuminated subjects, keep shadows solid.
+        levels={"Paper":(.23,.129),"Masonry":(.54,.034),"Setts":(.51,.037),
+                "Lime":(.59,.086),"Iron":(.67,.042),"Asphalt":(.68,.018),"Wash":(.72,.022)}
+        if texture in levels:
+            spread,bias=levels[texture]
+            grain=pair("Add",pair("Multiply",img,node("Constant",r=spread)),node("Constant",r=bias))
+        base = pair("Multiply",grain,base)
         if name in ("Brick","Concrete","Panel","PanelGrey"):
-            grime = node("TextureSample",texture=lib.load_asset(folder+"/T_Concrete"))
-            link(pair("Divide",uv,node("Constant2Vector",r=135.,g=1480.)),grime,"UVs")
-            base=pair("Multiply",base,pair("Add",grime,node("Constant",r=.66)))
+            grime = node("TextureSample",texture=lib.load_asset(folder+"/T_Lime"))
+            link(pair("Divide",uv,node("Constant2Vector",r=465.,g=1500.)),grime,"UVs")
+            base=pair("Multiply",base,pair("Add",grime,node("Constant",r=.69)))
+    if name.startswith("Form"):
+        m.set_editor_property("two_sided",True)
+        tooth=node("TextureSample",texture=lib.load_asset(folder+"/T_Lime"))
+        base=pair("Multiply",base,pair("Add",tooth,node("Constant",r=.48)))
     if name in ("Smoke","Vapour","Dust"):
         m.set_editor_property("blend_mode",u.BlendMode.BLEND_TRANSLUCENT)
         m.set_editor_property("shading_model",u.MaterialShadingModel.MSM_UNLIT)
@@ -77,7 +96,7 @@ def make(name, tint, texture=None, size=300, rough=.78, metal=0, glow=0, floor=F
         pos = pair("Add",node("WorldPosition"),drift)
         uv = node("ComponentMask",r=True,g=False,b=True,a=False)
         link(pos,uv,"")
-        cloud = node("TextureSample",texture=lib.load_asset(folder+"/T_Sky"))
+        cloud = node("TextureSample",texture=lib.load_asset(folder+"/T_Wash"))
         link(pair("Divide",uv,node("Constant",r=size)),cloud,"UVs")
         edge = node("OneMinus")
         link(node("Fresnel",exponent=1.,base_reflect_fraction=0.),edge,"")
@@ -93,7 +112,11 @@ def make(name, tint, texture=None, size=300, rough=.78, metal=0, glow=0, floor=F
         output(base,"EMISSIVE_COLOR")
     else:
         output(base,"BASE_COLOR")
-        output(node("Constant",r=rough),"ROUGHNESS")
+        if name in ("Wet","Walk","Asphalt","Tar","Puddle","Steel","Sage","Tin","Blue","Oxide","Rust"):
+            sheen=pair("Multiply",img,node("Constant",r=-.33))
+            output(pair("Add",sheen,node("Constant",r=rough)),"ROUGHNESS")
+        else:
+            output(node("Constant",r=rough),"ROUGHNESS")
         output(node("Constant",r=metal),"METALLIC")
         if glow:
             output(pair("Multiply",base,node("Constant",r=glow)),"EMISSIVE_COLOR")
@@ -103,38 +126,40 @@ def make(name, tint, texture=None, size=300, rough=.78, metal=0, glow=0, floor=F
     u.log("GORN material "+name)
 
 
-make("Smoke",(.009,.013,.017),size=1450.,glow=1.5)
-make("Vapour",(.23,.28,.31),size=340.,glow=.93)
-make("Dust",(.96,.57,.27),size=110.,glow=2.)
-white = (1,1,1)
-make("Overcast",(.26,.39,.56),"Sky")
-make("Asphalt",white,"Road",410,.39,floor=True)
-make("Wet",( .89,.92,.94),"Road",570,.32,floor=True)
-make("Puddle",(.041,.052,.061),rough=.105,metal=.33)
-make("Dry",(1.54,1.42,1.3),"Road",430,.85,floor=True)
-make("Tar",(.57,.56,.58),"Road",265,.69,floor=True)
-make("Birch",(1.9,1.8,1.6),"Concrete",46)
-make("Soil",white,"Soil",330,floor=True)
-make("Grass",(.61,.8,.42),"Soil",195,floor=True)
-make("Walk",white,"Concrete",275,floor=True)
-make("Concrete",(.83,.86,.81),"Concrete")
-make("Plaster",(1.44,1.31,1.03),"Concrete")
-make("Panel",(.78,.82,.83),"Panel",300)
-make("PanelGrey",(.67,.78,.81),"Panel",300)
-make("Brick",(.85,.78,.8),"Brick",416)
-make("DarkBrick",(.65,.61,.55),"Brick",416)
-make("Rust",white,"Rust",120,.68,.32)
-for name,tint in dict(Sage=white,Blue=(.55,.8,1.3),Oxide=(1.68,.56,.45),Tin=(1.38,1.25,1.4)).items():
-    make(name,tint,"Gate",230,.39,.39)
-make("Window",(.032,.053,.069),rough=.16,metal=.42)
-make("Glass",(.087,.117,.13),rough=.12,metal=.55)
-make("Warm",(1,.48,.165),glow=1.65)
-make("Lamp",(1,.51,.155),glow=14)
-make("Steel",(.085,.091,.092),rough=.46,metal=.46)
-for name,tint in dict(Charcoal=(.028,.03,.032),Cream=(.48,.457,.36),Amber=(.6,.245,.04),
-                      Red=(.45,.065,.037),Teal=(.045,.127,.129),Ochre=(.29,.19,.075),
-                      Wood=(.17,.085,.044),Leaf=(.125,.105,.038),Pale=(.41,.39,.32)).items():
-    make(name,tint)
+make("Smoke",(.007,.006,.008),size=1450.,glow=1.85)
+make("Vapour",(.33,.32,.31),size=340.,glow=1.08)
+make("Dust",(.96,.75,.32),size=110.,glow=2.)
+def grey(v):
+    return (v,v,v)
+make("Overcast",grey(.46),"Wash")
+make("Asphalt",grey(1.17),"Setts",470,.41,floor=True)
+make("Wet",grey(1.01),"Asphalt",540,.37,floor=True)
+make("Puddle",grey(.34),"Asphalt",280,.215,.23,floor=True)
+make("Dry",grey(1.62),"Asphalt",430,.65,floor=True)
+make("Tar",grey(.66),"Setts",280,.46,floor=True)
+make("Birch",grey(1.74),"Paper",88)
+make("Soil",grey(.48),"Paper",330,floor=True)
+make("Grass",grey(.64),"Paper",195,floor=True)
+make("Walk",grey(1.2),"Setts",277,.51,floor=True)
+for name,value in dict(Concrete=1.22,Plaster=1.77,Panel=1.53,PanelGrey=1.02).items():
+    make(name,grey(value),"Lime",723)
+make("Brick",grey(1.98),"Masonry",412)
+make("DarkBrick",grey(1.04),"Masonry",434)
+make("Rust",grey(1.1),"Iron",305,.51,.23)
+for name,value in dict(Sage=.95,Blue=.7,Oxide=1.38,Tin=1.86).items():
+    make(name,grey(value),"Iron",397,.49,.28)
+make("Window",grey(.052),"Paper",155,.19,.52)
+make("Glass",grey(.16),"Wash",137,.23,.45)
+make("Warm",(1,.76,.128),"Lime",213,glow=4.75)
+make("Lamp",(1,.88,.57),"Paper",73,glow=19)
+make("Steel",grey(.67),"Iron",262,.49,.52)
+for name,v in dict(Charcoal=.12,Cream=1.44,Teal=.47,Ochre=.43,Wood=.52,Leaf=.36,Pale=1.98).items():
+    make(name,grey(v),"Paper",249)
+make("Red",(1,.028,.012),"Lime",135,glow=.55)
+make("Enamel",grey(1.89),"Lime",155,glow=.48)
+make("Amber",(1.52,1.18,.54),"Paper",172)
+for i in range(4):
+    make("Form"+str(i),grey(1),"Form"+str(i),glow=.39)
 u.log("GORN materials complete")
 
 u.SystemLibrary.execute_console_command(None,"Interchange.FeatureFlags.Import.FBX 0")

@@ -1,0 +1,25 @@
+// Post-tonemap ink pass. Luminance differences at two scales pick out silhouettes.
+float3 luma = float3(.265,.665,.07);
+float3 rgb = saturate(Plate.rgb);
+float y = dot(rgb,luma);
+float2 uv = GetDefaultSceneTextureUV(Parameters,14);
+float2 dx = float2(Pixel.x,0)*1.25;
+float2 dy = float2(0,Pixel.y)*1.25;
+float4 crossY;
+crossY.x=dot(SceneTextureLookup(uv+dx,14,false).rgb,luma);
+crossY.y=dot(SceneTextureLookup(uv-dx,14,false).rgb,luma);
+crossY.z=dot(SceneTextureLookup(uv+dy,14,false).rgb,luma);
+crossY.w=dot(SceneTextureLookup(uv-dy,14,false).rgb,luma);
+float4 contrast = saturate(crossY - y);
+float edge = smoothstep(.06,.32,max(max(contrast.x,contrast.y),max(contrast.z,contrast.w)));
+float paper = Grain.r - .24;
+float tone = saturate(1.11*y - .041 + paper*.048);
+float bands = tone*12.;
+float value = (floor(bands)+smoothstep(.2,.8,frac(bands)))/12.;
+value = lerp(tone,value,.58)*(1.-edge*.61);
+float3 printColor = lerp(float3(.012,.012,.018),float3(.965,.955,.922),value);
+float yellow = smoothstep(.125,.34,rgb.g-rgb.b)*smoothstep(.35,.76,y)*smoothstep(.02,.13,rgb.r-rgb.b);
+float red = smoothstep(.20,.42,rgb.r-max(rgb.g,rgb.b));
+printColor = lerp(printColor, value*float3(1.29,1.12,.62), yellow);
+printColor = lerp(printColor, float3(rgb.r*.94,value*.28,value*.22),red);
+return saturate(printColor);

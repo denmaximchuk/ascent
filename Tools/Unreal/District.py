@@ -127,7 +127,7 @@ def number(x,y,z,text,size=.4,face=1):
     for i,c in enumerate(text):
         if c!=" ":
             box(x+face*(i-(len(text)-1)/2)*size*.655,y+face*.035,z,size,1,size,
-                "Cream",shape="Glyph"+str(ord(c)),yaw=0 if face>0 else 180)
+                "Enamel",shape="Glyph"+str(ord(c)),yaw=0 if face>0 else 180)
 
 
 def tree(x,y,h):
@@ -699,3 +699,138 @@ for x,y in [(34,-82),(130,-116)]:
         box(x+j**1.42*.119,y,4.2+j*.4,size,size,size*1.6,"Vapour",shape="Sphere")
     for j in range(27):
         box(x+plant.uniform(-5,5),y+plant.uniform(-6,6),plant.uniform(1,6),.037,.037,.045,"Dust",shape="Sphere")
+# The registry skyline. Ornament follows the existing grade and stays outside physics.
+zone="Print"
+etch=Random(344)
+
+def notice(x,y,z,w,form,face=1):
+    box(x,y,z,w+.14,.12,2*w+.2,"Charcoal")
+    box(x,y+.08*face,z,w,w*2,1,"Form"+str(form),shape="Plane",roll=90,yaw=0 if face==1 else 180)
+
+def cable(x,y,z,a,b,c,sag):
+    prev=(x,y,z)
+    for k in range(1,11):
+        t=k*.1
+        nxt=(x+(a-x)*t,y+(b-y)*t,z+(c-z)*t-4*t*(1-t)*sag)
+        beam(*prev,*nxt,.046,"Charcoal")
+        prev=nxt
+
+def registry(x,y,h,face):
+    # Receding crown, vertical ribs and a slit of lit windows.
+    for j,(w,d,k) in enumerate([(39,26,.54),(25,23,.85),(16,19,1),(8,12,1.08)]):
+        top=k*h
+        box(x,y,top/2,w,d,top,"PanelGrey" if j%2 else "Concrete")
+        box(x,y,top,w+1,d+1,1.4,"Charcoal")
+        for a in range(-int(w/2)+2,int(w/2),3):
+            box(x+a,y,top*.49,.96,d+.55,top*.96,"Steel")
+            for f in range(3,int(top)-2,4):
+                if etch.random()<.14:
+                    box(x+a,y,f,.83,d+.61,1.65,"Warm")
+    for a in (-3,0,3):
+        pole(x+a,y,h*1.08,8 if a else 16,.35,"Charcoal")
+    notice(x,y-14*face,h*.35,7,3,-face)
+    for s in (-1,1):
+        for j in range(3):
+            a=x+s*(23+4*j)
+            box(a,y,h*.21,3.8,19,h*.42,"DarkBrick")
+            box(a,y,h*.42,4,19.5,1.3,"Steel")
+
+for x,y,h in [(-116,-223,82),(-36,-222,50),(68,-221,65),(141,-225,89),
+              (-145,222,70),(41,225,96),(162,224,60)]:
+    registry(x,y,h,1 if y>0 else -1)
+
+for x in [-154,-94,-36]:
+    for y,side in [(-142,1),(-51,-1)]:
+        fronts=y+side*6.79
+        floors={-154:(5,6),-94:(7,5),-36:(5,7)}[x][side<0]
+        top=floors*3+.55
+        box(x,y,top+.59,46.6,14.4,.48,"Charcoal")
+        box(x,y,top+1.23,45.55,13.2,1.1,"Brick")
+        for a in (-19,-8,8,19):
+            box(x+a,y,top+2.55,1.25,1.78,4.14,"Brick")
+            box(x+a,y,top+4.62,1.48,2,.34,"Steel")
+        for a in (-22,-13.5,-1.5,13.5,22):
+            box(x+a,fronts,top/2,.5,.56,top,"Concrete")
+            box(x+a,fronts+side*.31,top/2,.14,.08,top,"Steel")
+        for j in range(floors):
+            box(x,fronts,3.28+3*j,45.3,.44,.19,"Charcoal")
+            for i in range(-7,8):
+                if i%5==0: continue
+                a=x+3*i
+                z=2.14+j*3
+                box(a,fronts,z+.86,2.13,.45,.17,"Pale")
+                box(a,fronts,z+.37,1.72,.13,.08,"Steel")
+                if i%5==2 and j:
+                    for m in range(-6,7):
+                        box(a+.22*m,y+side*8.15,z-.71,.048,.069,1.34,"Charcoal")
+                    box(a,y+side*8.15,z-.04,3.19,.12,.08,"Charcoal")
+        for a in (-15,15):
+            notice(x+a,fronts+.23*side,top-4,2.36,etch.randrange(4),side)
+        for a in (-18,9):
+            notice(x+a,fronts+.25*side,1.72,1.1,etch.randrange(4),side)
+        for k in range(3):
+            cable(x-21,fronts,top-1-k*.42,x+21,fronts,top-1-k*.42,1.9+k*.34)
+
+# Monumental municipal gantries over the factory, utility bundles and service walkways.
+for x in [9,64,158]:
+    for side in (-1,1):
+        a=-100+side*12.7
+        box(x,a,9,3.6,3.2,18,"Concrete")
+        for z in [1,9,13,18]:
+            box(x,a,z,4.1,3.65,.67,"Charcoal")
+        for k in (-1,0,1):
+            box(x+k*1.03,a,6,.22,3.39,11,"Steel")
+        beam(x,a,6,x,a-side*7,12,.89,"Steel")
+    for z in (12,15):
+        box(x,-100,z,3.7,30,.56,"Charcoal")
+    for j in range(10):
+        beam(x,-115+3*j,12,x,-112+3*j,15,.27,"Steel")
+        beam(x,-115+3*j,15,x,-112+3*j,12,.27,"Steel")
+    for z in [12.9,14.2]:
+        box(x,-100,z,.84,30,1,"Rust")
+    for off in (-1,1):
+        box(x+off*1.96,-100,13.4,.24,10.7,2.76,"Charcoal")
+        for yy in (-104,-96):
+            box(x+off*2.12,yy,13.4,.08,.28,2.16,"Red")
+    for y in [-108,-92]:
+        box(x,y,11.67,1.2,1.35,.15,"Lamp")
+for y in [-112,-88]:
+    for a,b in [(9,64),(64,158)]:
+        for i in range(4):
+            cable(a,y,17-i*.52,b,y,17-i*.52,3.8+i*.56)
+for x in (-165,-122,-66,-23,18,87,134):
+    for i in range(3):
+        cable(x+i*.46,-135,14,x+11+i*.5,-58,13,4.4+i*.44)
+for x,y,z in [(-172,-123,6),(-106,-121,6),(-47,-124,6),(26,-111,6),(79,-111,6),(148,-112,6),(-88,22,5),(-31,22,5)]:
+    for s in [-1,1]:
+        pole(x+1.3*s,y,0,z+3.4,.15)
+    notice(x,y,z,3.2,1 if x>0 else 0)
+for x in (-175,-105,-23):
+    for y in (37,85,115,157):
+        notice(x,y-3.6,2.24,1.68,2)
+        pole(x,y-3.6,0,2,.13)
+for x in [81,119]:
+    notice(x,141,4.1,3.59,3,-1)
+    pole(x,141,0,2,.27)
+
+
+# Cast iron letters fixed to the transverse trusses.
+for x in [9,64,158]:
+    for face in [-1,1]:
+        for j,c in enumerate("GORN"):
+            box(x+face*2.15,-100-face*(j-1.5)*1.61,13.43,2.1,1,2.1,
+                "Enamel",shape="Glyph"+str(ord(c)),yaw=-90*face)
+for y in (-163,-102,-44,58,136):
+    h=etch.randint(44,81)
+    for k in range(3):
+        x=223+7*k
+        top=h-k*9
+        box(x,y,top/2,10,19+7*k,top,"DarkBrick")
+        box(x,y,top,11,20+7*k,1.4,"Steel")
+        for a in range(-8-3*k,10+3*k,4):
+            box(x-5.3,y+a,top*.49,.89,1.2,.98*top,"Concrete")
+            for z in range(7,top-5,6):
+                if etch.random()<.24:
+                    box(x-5.8,y+a,z,.17,.77,2.41,"Warm")
+    for a in (-1,1):
+        pole(222,y+6*a,h,7,1.3,"Brick")

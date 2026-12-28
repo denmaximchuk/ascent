@@ -586,7 +586,7 @@ int32 SAscentInterface::OnPaint(const FPaintArgs&,const FGeometry& G,const FSlat
         D.Label(164,181,TEXT("Р Е С П У Б Л И К А    А Р Д Е Н"),12,T.Accent,true);
         D.Label(104,224,TEXT("A S C E N T"),62,T.Text,true);
         D.Label(110,H-70,TEXT("Г О Р Н    /    0 1"),12,T.Secondary,true);
-        D.Label(W-168,H-70,TEXT("v 0.03.3"),12,T.Secondary);
+        D.Label(W-168,H-70,TEXT("v 0.03.4"),12,T.Secondary);
     }
     else
     {
