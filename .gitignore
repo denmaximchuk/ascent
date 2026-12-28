@@ -1,0 +1,57 @@
+# Unreal Engine
+/Binaries/
+/Intermediate/
+/Saved/
+/DerivedDataCache/
+/StagedBuilds/
+/Build/*/FileOpenOrder/
+/Build/*/PipelineCaches/*.upipelinecache
+/Plugins/**/Intermediate/
+/Plugins/**/Saved/
+/Plugins/**/DerivedDataCache/
+/Plugins/**/Binaries/*/UnrealEditor-*
+/Plugins/**/Binaries/*/*.modules
+/Plugins/**/Binaries/*/*.target
+# Сохраняем поставляемые библиотеки сторонних плагинов.
+*.pdb
+*.obj.tmp
+*.ilk
+*.pch
+*.exp
+*.dmp
+*.log
+*.tmp
+*.bak
+*~
+
+# IDE
+.vs/
+.idea/
+.vscode/
+.vsconfig
+*.sln
+*.slnx
+*.suo
+*.user
+*.vcxproj*
+*.VC.db
+*.VC.opendb
+*.code-workspace
+*.DotSettings.user
+.cache/
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Локальные параметры и ключи
+.env
+.env.*
+!.env.example
+*.pfx
+*.p12
+*.pem
+*.key
+*.keystore
+*.jks
+/Config/User*.ini
+/Config/DefaultCrypto.ini
