@@ -1,6 +1,7 @@
 #include "AscentWalkGameMode.h"
 
 #include "AscentCharacter.h"
+#include "AscentTestController.h"
 #include "ascent.h"
 #include "ascentPawn.h"
 #include "Engine/World.h"
@@ -10,6 +11,7 @@
 AAscentWalkGameMode::AAscentWalkGameMode()
 {
 	DefaultPawnClass = AAscentCharacter::StaticClass();
+	PlayerControllerClass = AAscentTestController::StaticClass();
 	static ConstructorHelpers::FClassFinder<AascentPawn> SportsCar(
 		TEXT("/Game/VehicleTemplate/Blueprints/SportsCar/BP_SportsCar_Pawn"));
 	TestCarClass = SportsCar.Class;
