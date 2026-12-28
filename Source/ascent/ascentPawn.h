@@ -10,6 +10,7 @@
 class UCameraComponent;
 class USpringArmComponent;
 class UInputAction;
+class UInputMappingContext;
 class UChaosWheeledVehicleMovementComponent;
 struct FInputActionValue;
 
@@ -41,10 +42,41 @@ class AascentPawn : public AWheeledVehiclePawn
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category ="Components", meta = (AllowPrivateAccess = "true"))
 	UCameraComponent* BackCamera;
 
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Components", meta=(AllowPrivateAccess="true"))
+	TObjectPtr<UCameraComponent> HoodCamera;
+
+	UPROPERTY(EditDefaultsOnly, Category="Vehicle Cameras|Driver", meta=(ClampMin="0", ClampMax="175", Units="deg"))
+	float MaxHeadYaw = 110.f;
+
+	UPROPERTY(EditDefaultsOnly, Category="Vehicle Cameras|Driver", meta=(ClampMin="0", ClampMax="85", Units="deg"))
+	float MaxLookUp = 45.f;
+
+	UPROPERTY(EditDefaultsOnly, Category="Vehicle Cameras|Driver", meta=(ClampMin="0", ClampMax="85", Units="deg"))
+	float MaxLookDown = 60.f;
+
+	UPROPERTY(EditDefaultsOnly, Category="Vehicle Cameras", meta=(ClampMin="0"))
+	float LookSensitivity = 0.18f;
+
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<UCameraComponent>> CameraCycle;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UInputMappingContext> CameraContext;
+
+	int32 CameraIndex = 0;
+	FRotator DriverForward = FRotator::ZeroRotator;
+	FRotator ChaseForward = FRotator::ZeroRotator;
+	FRotator HeadOffset = FRotator::ZeroRotator;
+	float ChaseYaw = 0.f;
+
+	void CenterView();
+	void LookVertical(const FInputActionValue& Value);
+
 	/** Cast pointer to the Chaos Vehicle movement component */
 	TObjectPtr<UChaosWheeledVehicleMovementComponent> ChaosVehicleMovement;
 
 protected:
+	virtual void ActivateView(int32 Index);
 
 	/** Steering Action */
 	UPROPERTY(EditAnywhere, Category="Input")
@@ -74,9 +106,6 @@ protected:
 	UPROPERTY(EditAnywhere, Category="Input")
 	UInputAction* ResetVehicleAction;
 
-	/** Keeps track of which camera is active */
-	bool bFrontCameraActive = false;
-
 	/** Keeps track of whether the car is flipped. If this is true for two flip checks, resets the vehicle automatically */
 	bool bPreviousFlipCheck = false;
 
@@ -97,6 +126,7 @@ public:
 	// Begin Pawn interface
 
 	virtual void SetupPlayerInputComponent(UInputComponent* InputComponent) override;
+	virtual void UnPossessed() override;
 
 	// End Pawn interface
 

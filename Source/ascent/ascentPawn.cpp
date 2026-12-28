@@ -9,6 +9,10 @@
 #include "Camera/CameraComponent.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
+#include "Engine/LocalPlayer.h"
+#include "GameFramework/PlayerController.h"
+#include "InputAction.h"
+#include "InputMappingContext.h"
 #include "InputActionValue.h"
 #include "ChaosWheeledVehicleMovementComponent.h"
 #include "ascent.h"
@@ -23,13 +27,12 @@ AascentPawn::AascentPawn()
 	FrontSpringArm->SetupAttachment(GetMesh());
 	FrontSpringArm->TargetArmLength = 0.0f;
 	FrontSpringArm->bDoCollisionTest = false;
-	FrontSpringArm->bEnableCameraRotationLag = true;
-	FrontSpringArm->CameraRotationLagSpeed = 15.0f;
-	FrontSpringArm->SetRelativeLocation(FVector(30.0f, 0.0f, 120.0f));
+	FrontSpringArm->bEnableCameraRotationLag = false;
+	FrontSpringArm->SetRelativeLocation(FVector(5.f, -35.f, 97.f));
 
 	FrontCamera = CreateDefaultSubobject<UCameraComponent>(TEXT("Front Camera"));
 	FrontCamera->SetupAttachment(FrontSpringArm);
-	FrontCamera->bAutoActivate = false;
+	FrontCamera->bAutoActivate = true;
 
 	// construct the back camera boom
 	BackSpringArm = CreateDefaultSubobject<USpringArmComponent>(TEXT("Back Spring Arm"));
@@ -45,6 +48,15 @@ AascentPawn::AascentPawn()
 
 	BackCamera = CreateDefaultSubobject<UCameraComponent>(TEXT("Back Camera"));
 	BackCamera->SetupAttachment(BackSpringArm);
+	BackCamera->bAutoActivate = false;
+	BackCamera->SetRelativeLocation(FVector(-180.f, 0.f, 75.f));
+	BackCamera->SetRelativeRotation(FRotator(-10.f, 0.f, 0.f));
+
+	HoodCamera = CreateDefaultSubobject<UCameraComponent>(TEXT("Hood Camera"));
+	HoodCamera->SetupAttachment(GetMesh());
+	HoodCamera->SetRelativeLocation(FVector(95.f, 0.f, 98.f));
+	HoodCamera->SetRelativeRotation(FRotator(-6.f, 0.f, 0.f));
+	HoodCamera->bAutoActivate = false;
 
 	// Configure the car mesh
 	GetMesh()->SetSimulatePhysics(true);
@@ -81,8 +93,33 @@ void AascentPawn::SetupPlayerInputComponent(class UInputComponent* PlayerInputCo
 		// look around 
 		EnhancedInputComponent->BindAction(LookAroundAction, ETriggerEvent::Triggered, this, &AascentPawn::LookAround);
 
-		// toggle camera 
-		EnhancedInputComponent->BindAction(ToggleCameraAction, ETriggerEvent::Triggered, this, &AascentPawn::ToggleCamera);
+		EnhancedInputComponent->BindAction(ToggleCameraAction, ETriggerEvent::Started, this, &AascentPawn::ToggleCamera);
+
+		// Consume camera keys before template mappings, including any vehicle reset on R.
+		CameraContext = NewObject<UInputMappingContext>(this);
+		auto Map = [this](FKey Key, EInputActionValueType Type)
+		{
+			UInputAction* Action = NewObject<UInputAction>(CameraContext);
+			Action->ValueType = Type;
+			Action->bConsumeInput = true;
+			CameraContext->MapKey(Action, Key);
+			return Action;
+		};
+		EnhancedInputComponent->BindAction(Map(EKeys::C, EInputActionValueType::Boolean),
+			ETriggerEvent::Started, this, &AascentPawn::DoToggleCamera);
+		EnhancedInputComponent->BindAction(Map(EKeys::R, EInputActionValueType::Boolean),
+			ETriggerEvent::Started, this, &AascentPawn::CenterView);
+		EnhancedInputComponent->BindAction(Map(EKeys::MouseX, EInputActionValueType::Axis1D),
+			ETriggerEvent::Triggered, this, &AascentPawn::LookAround);
+		EnhancedInputComponent->BindAction(Map(EKeys::MouseY, EInputActionValueType::Axis1D),
+			ETriggerEvent::Triggered, this, &AascentPawn::LookVertical);
+		if (APlayerController* PC = Cast<APlayerController>(GetController()))
+		{
+			if (auto* Input = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PC->GetLocalPlayer()))
+			{
+				Input->AddMappingContext(CameraContext, 10);
+			}
+		}
 
 		// reset the vehicle 
 		EnhancedInputComponent->BindAction(ResetVehicleAction, ETriggerEvent::Triggered, this, &AascentPawn::ResetVehicle);
@@ -93,9 +130,35 @@ void AascentPawn::SetupPlayerInputComponent(class UInputComponent* PlayerInputCo
 	}
 }
 
+void AascentPawn::UnPossessed()
+{
+	if (APlayerController* PC = Cast<APlayerController>(GetController()))
+	{
+		if (auto* Input = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PC->GetLocalPlayer()))
+		{
+			Input->RemoveMappingContext(CameraContext);
+		}
+	}
+	Super::UnPossessed();
+}
+
 void AascentPawn::BeginPlay()
 {
 	Super::BeginPlay();
+
+	DriverForward = FrontCamera->GetRelativeRotation();
+	ChaseForward = BackSpringArm->GetRelativeRotation();
+	CameraCycle = {FrontCamera, BackCamera, HoodCamera};
+	// BP models can append fixed views without changing input or the switch logic.
+	TInlineComponentArray<UCameraComponent*> Cameras(this);
+	for (UCameraComponent* Camera : Cameras)
+	{
+		if (Camera->ComponentHasTag(TEXT("AscentView")))
+		{
+			CameraCycle.AddUnique(Camera);
+		}
+	}
+	ActivateView(0);
 
 	// set up the flipped check timer
 	GetWorld()->GetTimerManager().SetTimer(FlipCheckTimer, this, &AascentPawn::FlippedCheck, FlipCheckTime, true);
@@ -117,11 +180,11 @@ void AascentPawn::Tick(float Delta)
 	bool bMovingOnGround = ChaosVehicleMovement->IsMovingOnGround();
 	GetMesh()->SetAngularDamping(bMovingOnGround ? 0.0f : 3.0f);
 
-	// realign the camera yaw to face front
-	float CameraYaw = BackSpringArm->GetRelativeRotation().Yaw;
-	CameraYaw = FMath::FInterpTo(CameraYaw, 0.0f, Delta, 1.0f);
-
-	BackSpringArm->SetRelativeRotation(FRotator(0.0f, CameraYaw, 0.0f));
+	if (ChaseYaw != 0.f)
+	{
+		ChaseYaw = FMath::FInterpTo(ChaseYaw, 0.f, Delta, 1.f);
+		BackSpringArm->SetRelativeRotation(ChaseForward + FRotator(0, ChaseYaw, 0));
+	}
 }
 
 void AascentPawn::Steering(const FInputActionValue& Value)
@@ -243,17 +306,50 @@ void AascentPawn::DoHandbrakeStop()
 
 void AascentPawn::DoLookAround(float YawDelta)
 {
-	// rotate the spring arm
-	BackSpringArm->AddLocalRotation(FRotator(0.0f, YawDelta, 0.0f));
+	if (FrontCamera->IsActive())
+	{
+		HeadOffset.Yaw = FMath::Clamp(HeadOffset.Yaw + YawDelta * LookSensitivity, -MaxHeadYaw, MaxHeadYaw);
+		FrontCamera->SetRelativeRotation(DriverForward + HeadOffset);
+	}
+	else if (BackCamera->IsActive())
+	{
+		ChaseYaw = FMath::Clamp(ChaseYaw + YawDelta * LookSensitivity, -170.f, 170.f);
+	}
+}
+
+void AascentPawn::LookVertical(const FInputActionValue& Value)
+{
+	if (FrontCamera->IsActive())
+	{
+		HeadOffset.Pitch = FMath::Clamp(HeadOffset.Pitch - Value.Get<float>() * LookSensitivity, -MaxLookDown, MaxLookUp);
+		FrontCamera->SetRelativeRotation(DriverForward + HeadOffset);
+	}
+}
+
+void AascentPawn::CenterView()
+{
+	HeadOffset = FRotator::ZeroRotator;
+	FrontCamera->SetRelativeRotation(DriverForward);
+	ChaseYaw = 0.f;
+	BackSpringArm->SetRelativeRotation(ChaseForward);
+}
+
+void AascentPawn::ActivateView(int32 Index)
+{
+	CameraIndex = Index;
+	CenterView();
+	for (int32 I = 0; I < CameraCycle.Num(); ++I)
+	{
+		CameraCycle[I]->SetActive(I == CameraIndex);
+	}
 }
 
 void AascentPawn::DoToggleCamera()
 {
-	// toggle the active camera flag
-	bFrontCameraActive = !bFrontCameraActive;
-
-	FrontCamera->SetActive(bFrontCameraActive);
-	BackCamera->SetActive(!bFrontCameraActive);
+	if (IsPlayerControlled() && !CameraCycle.IsEmpty())
+	{
+		ActivateView((CameraIndex + 1) % CameraCycle.Num());
+	}
 }
 
 void AascentPawn::DoResetVehicle()

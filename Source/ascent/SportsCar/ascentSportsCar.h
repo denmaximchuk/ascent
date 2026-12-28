@@ -18,4 +18,22 @@ class AascentSportsCar : public AascentPawn
 public:
 
 	AascentSportsCar();
+
+protected:
+	virtual void BeginPlay() override;
+	virtual void ActivateView(int32 Index) override;
+
+private:
+	// Only the template car needs a temporary liner in place of its missing interior.
+	UPROPERTY(EditDefaultsOnly, Category="Vehicle Cameras|Driver")
+	bool bUsePrototypeInterior = true;
+
+	UPROPERTY()
+	TObjectPtr<UStaticMesh> InteriorBlock;
+
+	UPROPERTY()
+	TObjectPtr<UMaterialInterface> InteriorMaterial;
+
+	UPROPERTY(Transient)
+	TObjectPtr<USceneComponent> InteriorRoot;
 };
