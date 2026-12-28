@@ -19,6 +19,7 @@ public class ascent : ModuleRules
 			"PhysicsCore",
 			"UMG",
 			"Slate",
+			"MoviePlayer",
 			"SlateCore"
 		});
 

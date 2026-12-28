@@ -1,6 +1,6 @@
 # Горн — первый район v0.03
 
-Открыть ascent.uproject и нажать Play с Default Player Start. Подойти к борту, отпустить WASD, нажать E, затем I. После запуска W даёт газ, S тормозит и включает задний ход, A/D поворачивают, пробел включает ручник. C меняет обзор, мышь поворачивает голову, R возвращает взгляд. Выход по E после остановки.
+В отдельной игре выбрать «Начать игру». В редакторе открыть L_Gorn_District01 и нажать Play с Default Player Start. Подойти к борту, отпустить WASD, нажать E, затем I. После запуска W даёт газ, S тормозит и включает задний ход, A/D поворачивают, пробел включает ручник. C меняет обзор, мышь поворачивает голову, R возвращает взгляд. Выход по E после остановки.
 
 ## v0.03.2 — [Industrial Noir](VisualIdentity.md)
 
@@ -30,7 +30,7 @@
 [Ascent.TestGorn](../Source/ascent/Tests/GornTest.cpp) проверяет опору дороги, свободный коридор шириной 2,5 м, повороты кольца, подъезды, коллизии четырёх зданий и разгон до третьей передачи. Автомобиль физически проезжает прямую из двора через центральную улицу. Остальные маршруты проверены геометрически. Первые два снимка сняты глазами игрока, остальные — тестовой камерой в запущенной игре.
 
 ```powershell
-& 'C:/Program Files/Epic Games/UE_5.9/Engine/Binaries/Win64/UnrealEditor-Cmd.exe' "$PWD/ascent.uproject" -game -RenderOffscreen -ResX=1600 -ResY=900 -Windowed -NoSound -unattended -nop4 '-ExecCmds=Ascent.TestGorn' -NoLiveCoding -benchmark -seconds=45
+& 'C:/Program Files/Epic Games/UE_5.9/Engine/Binaries/Win64/UnrealEditor-Cmd.exe' "$PWD/ascent.uproject" /Game/Gorn/Maps/L_Gorn_District01 -game -RenderOffscreen -ResX=1600 -ResY=900 -Windowed -NoSound -unattended -nop4 '-ExecCmds=Ascent.TestGorn' -NoLiveCoding -benchmark -seconds=45
 ```
 
 Кадры пишутся в Saved/Gorn. Сценарий Ascent.TestCameras из [дорожной карты](Roadmap.md) запускается на Горне без аргумента VehicleBasic. В ходе проверки редактор сообщал о переполнении очереди виртуальных теней VSM. Нужна проверка нагрузки на длинной поездке. Растительность и дальние здания упрощены, рельеф почти плоский. Дым не добавлен. У гаражей, завода и АЗС пока нет интерактивных функций. Ручная приёмка и оценка звука на слух ожидаются.

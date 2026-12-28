@@ -1,4 +1,5 @@
 #include "AscentCharacter.h"
+#include "AscentSettings.h"
 
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
@@ -75,7 +76,7 @@ void AAscentCharacter::Move(const FInputActionValue& Value)
 
 void AAscentCharacter::Look(const FInputActionValue& Value)
 {
-	const FVector2D Axis = Value.Get<FVector2D>();
+	const FVector2D Axis = Value.Get<FVector2D>() * UAscentSettings::MouseScale();
 	AddControllerYawInput(Axis.X);
 	AddControllerPitchInput(Axis.Y);
 }

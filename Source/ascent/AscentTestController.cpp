@@ -1,6 +1,8 @@
 #include "AscentTestController.h"
 
 #include "AscentCharacter.h"
+#include "AscentSettings.h"
+#include "AscentInterface.h"
 #include "ascentPawn.h"
 #include "ascentUI.h"
 #include "ChaosWheeledVehicleMovementComponent.h"
@@ -51,10 +53,12 @@ void AAscentTestController::SetupInputComponent()
 		return;
 	}
 
-	InteractionContext = NewObject<UInputMappingContext>(this);
+	InputComponent->BindKey(EKeys::Escape, IE_Pressed, this, &AAscentTestController::PauseMenu);
+    InputComponent->BindKey(EKeys::F3, IE_Pressed, this, &AAscentTestController::ToggleDebug);
+    InteractionContext = NewObject<UInputMappingContext>(this);
 	UInputAction* Action = NewObject<UInputAction>(InteractionContext);
 	Action->ValueType = EInputActionValueType::Boolean;
-	InteractionContext->MapKey(Action, EKeys::E);
+	InteractionContext->MapKey(Action, AscentKeys::Interact);
 	CastChecked<UEnhancedInputComponent>(InputComponent)->BindAction(
 		Action, ETriggerEvent::Started, this, &AAscentTestController::Interact);
 	GetLocalPlayer()->GetSubsystem<UEnhancedInputLocalPlayerSubsystem>()->AddMappingContext(InteractionContext, 1);
@@ -67,6 +71,7 @@ void AAscentTestController::EndPlay(const EEndPlayReason::Type Reason)
 		Input->RemoveMappingContext(InteractionContext);
 		SetDriving(false);
 	}
+	DetachInterface(*this, Interface);
 	Super::EndPlay(Reason);
 }
 
@@ -114,6 +119,7 @@ void AAscentTestController::SetDriving(bool bDriving)
 		if (bDriving)
 		{
 			DrivingHud->AddToPlayerScreen();
+			DrivingHud->SetVisibility(DebugVisible ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
 		}
 		else
 		{
@@ -135,7 +141,7 @@ void AAscentTestController::Tick(float DeltaSeconds)
 			SetVehicleInput(true);
 		}
 	}
-	if (Car && DrivingHud)
+	if (DebugVisible && Car && DrivingHud)
 	{
 		DrivingHud->UpdateSpeed(Car->GetChaosVehicleMovement()->GetForwardSpeed());
 		DrivingHud->UpdateGear(Car->GetChaosVehicleMovement()->GetCurrentGear());
@@ -154,11 +160,11 @@ void AAscentTestController::Interact()
 	}
 }
 
-void AAscentTestController::EnterCar(AAscentCharacter& Walker)
+AascentPawn* AAscentTestController::EntryTarget(AAscentCharacter& Walker)
 {
 	if (!Walker.GetCharacterMovement()->IsMovingOnGround())
 	{
-		return;
+		return nullptr;
 	}
 
 	AascentPawn* Target = nullptr;
@@ -172,7 +178,28 @@ void AAscentTestController::EnterCar(AAscentCharacter& Walker)
 			BestDistance = Distance;
 		}
 	}
-	if (!Target)
+    return Target;
+}
+
+bool AAscentTestController::CanInteract()
+{
+    if (auto* Walker = Cast<AAscentCharacter>(GetPawn())) return EntryTarget(*Walker) != nullptr;
+    auto* Car = Cast<AascentPawn>(GetPawn());
+    FVector Location;
+    return Car && IsValid(Driver) && IsParked(*Car) && FindExit(*Car, Location);
+}
+
+void AAscentTestController::ToggleDebug()
+{
+    DebugVisible = !DebugVisible;
+    if (GetWorld()->WorldType==EWorldType::Game) GAreScreenMessagesEnabled=DebugVisible;
+    if (DrivingHud) DrivingHud->SetVisibility(DebugVisible ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
+}
+
+void AAscentTestController::EnterCar(AAscentCharacter& Walker)
+{
+    AascentPawn* Target = EntryTarget(Walker);
+    if (!Target)
 	{
 		return;
 	}

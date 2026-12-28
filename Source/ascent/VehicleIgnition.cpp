@@ -1,4 +1,5 @@
 #include "ascentPawn.h"
+#include "AscentSettings.h"
 #include "Camera/CameraComponent.h"
 #include "ChaosWheeledVehicleMovementComponent.h"
 #include "Components/AudioComponent.h"
@@ -88,8 +89,8 @@ void AascentPawn::UpdateVehicleAudio(float DeltaSeconds)
 {
 	const int32 View = IsPlayerControlled() ? CameraIndex : INDEX_NONE;
 	const bool bCabin = View == 0;
-	const float Gain = bCabin ? .46f : View == 2 ? .86f : .68f;
-	if (View != AudioView)
+	const float Gain = UAscentSettings::SoundScale(true) * (bCabin ? .46f : View == 2 ? .86f : .68f);
+	if (View != AudioView || Starter->VolumeMultiplier != Gain)
 	{
 		AudioView = View;
 		for (auto* Audio : {Starter.Get(), Ignition.Get(), Shutdown.Get(), Idle.Get(), Pull.Get(), Tyres.Get()})

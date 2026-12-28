@@ -1,4 +1,5 @@
 #include "DistrictSound.h"
+#include "AscentSettings.h"
 #include "ascentPawn.h"
 #include "Camera/CameraComponent.h"
 #include "Components/AudioComponent.h"
@@ -34,10 +35,12 @@ void ADistrictSound::Tick(float DeltaSeconds)
     const auto* Car = PC ? Cast<AascentPawn>(PC->GetPawn()) : nullptr;
     const bool Inside = Car && Car->GetFollowCamera()->IsActive();
     const float Target = Inside ? 1.f : 0.f;
-    if (Cabin == Target) return;
+    const float Scale = UAscentSettings::SoundScale(false);
+    if (Cabin == Target && LastScale == Scale) return;
+    LastScale = Scale;
     Cabin = FMath::FInterpConstantTo(Cabin, Target, DeltaSeconds, 3.f);
     auto* Audio = GetAudioComponent();
-    Audio->SetVolumeMultiplier(OpenVolume * (1.f - .63f * Cabin));
+    Audio->SetVolumeMultiplier(OpenVolume * Scale * (1.f - .63f * Cabin));
     Audio->SetLowPassFilterEnabled(Cabin > 0.f);
     Audio->SetLowPassFilterFrequency(FMath::Lerp(18000.f, 1450.f, Cabin));
 }

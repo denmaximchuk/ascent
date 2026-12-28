@@ -19,5 +19,6 @@ public:
 
 private:
     float OpenVolume = 0.f;
+    float LastScale = -1.f;
     float Cabin = 0.f;
 };

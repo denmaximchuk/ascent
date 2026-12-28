@@ -2,6 +2,7 @@
 // Use of this file is governed by the Unreal Engine End User License Agreement in LICENSE.txt (https://www.unrealengine.com/eula), unless a custom license from Epic governs your use.
 
 #include "ascentPawn.h"
+#include "AscentSettings.h"
 #include "ascentWheelFront.h"
 #include "ascentWheelRear.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -106,11 +107,11 @@ void AascentPawn::SetupPlayerInputComponent(class UInputComponent* PlayerInputCo
 			CameraContext->MapKey(Action, Key);
 			return Action;
 		};
-		EnhancedInputComponent->BindAction(Map(EKeys::I, EInputActionValueType::Boolean),
+		EnhancedInputComponent->BindAction(Map(AscentKeys::Ignition, EInputActionValueType::Boolean),
 			ETriggerEvent::Started, this, &AascentPawn::ToggleIgnition);
-		EnhancedInputComponent->BindAction(Map(EKeys::C, EInputActionValueType::Boolean),
+		EnhancedInputComponent->BindAction(Map(AscentKeys::Camera, EInputActionValueType::Boolean),
 			ETriggerEvent::Started, this, &AascentPawn::DoToggleCamera);
-		EnhancedInputComponent->BindAction(Map(EKeys::R, EInputActionValueType::Boolean),
+		EnhancedInputComponent->BindAction(Map(AscentKeys::Center, EInputActionValueType::Boolean),
 			ETriggerEvent::Started, this, &AascentPawn::CenterView);
 		EnhancedInputComponent->BindAction(Map(EKeys::MouseX, EInputActionValueType::Axis1D),
 			ETriggerEvent::Triggered, this, &AascentPawn::LookAround);
@@ -315,12 +316,12 @@ void AascentPawn::DoLookAround(float YawDelta)
 {
 	if (FrontCamera->IsActive())
 	{
-		HeadOffset.Yaw = FMath::Clamp(HeadOffset.Yaw + YawDelta * LookSensitivity, -MaxHeadYaw, MaxHeadYaw);
+		HeadOffset.Yaw = FMath::Clamp(HeadOffset.Yaw + YawDelta * LookSensitivity * UAscentSettings::MouseScale(), -MaxHeadYaw, MaxHeadYaw);
 		FrontCamera->SetRelativeRotation(DriverForward + HeadOffset);
 	}
 	else if (BackCamera->IsActive())
 	{
-		ChaseYaw = FMath::Clamp(ChaseYaw + YawDelta * LookSensitivity, -170.f, 170.f);
+		ChaseYaw = FMath::Clamp(ChaseYaw + YawDelta * LookSensitivity * UAscentSettings::MouseScale(), -170.f, 170.f);
 	}
 }
 
@@ -328,7 +329,7 @@ void AascentPawn::LookVertical(const FInputActionValue& Value)
 {
 	if (FrontCamera->IsActive())
 	{
-		HeadOffset.Pitch = FMath::Clamp(HeadOffset.Pitch - Value.Get<float>() * LookSensitivity, -MaxLookDown, MaxLookUp);
+		HeadOffset.Pitch = FMath::Clamp(HeadOffset.Pitch - Value.Get<float>() * LookSensitivity * UAscentSettings::MouseScale(), -MaxLookDown, MaxLookUp);
 		FrontCamera->SetRelativeRotation(DriverForward + HeadOffset);
 	}
 }

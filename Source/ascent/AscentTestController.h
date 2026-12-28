@@ -16,7 +16,12 @@ class AAscentTestController : public APlayerController
 
 public:
 	AAscentTestController();
-	virtual void Tick(float DeltaSeconds) override;
+	virtual void BeginPlay() override;
+    bool CanInteract();
+    void ToggleDebug();
+    void PauseMenu();
+    UInputMappingContext* DrivingMap() const { return DrivingContexts[0]; }
+    virtual void Tick(float DeltaSeconds) override;
 	virtual void PawnPendingDestroy(APawn* InPawn) override;
 
 protected:
@@ -39,7 +44,10 @@ private:
 	UPROPERTY()
 	TObjectPtr<AAscentCharacter> Driver;
 
-	void Interact();
+	TSharedPtr<class SAscentInterface> Interface;
+    bool DebugVisible = false;
+    AascentPawn* EntryTarget(AAscentCharacter& Walker);
+    void Interact();
 	bool HasMovementKeyDown() const;
 	bool bWaitingForRelease = false;
 	void SetVehicleInput(bool bEnabled);
