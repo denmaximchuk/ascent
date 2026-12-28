@@ -1,0 +1,44 @@
+#include "AscentWalkGameMode.h"
+
+#include "AscentCharacter.h"
+#include "ascent.h"
+#include "ascentPawn.h"
+#include "Engine/World.h"
+#include "GameFramework/Controller.h"
+#include "UObject/ConstructorHelpers.h"
+
+AAscentWalkGameMode::AAscentWalkGameMode()
+{
+	DefaultPawnClass = AAscentCharacter::StaticClass();
+	static ConstructorHelpers::FClassFinder<AascentPawn> SportsCar(
+		TEXT("/Game/VehicleTemplate/Blueprints/SportsCar/BP_SportsCar_Pawn"));
+	TestCarClass = SportsCar.Class;
+}
+
+void AAscentWalkGameMode::FinishRestartPlayer(AController* NewPlayer, const FRotator& StartRotation)
+{
+	Super::FinishRestartPlayer(NewPlayer, StartRotation);
+	const APawn* Walker = NewPlayer->GetPawn();
+	if (!Walker || !TestCarClass || TestCar.IsValid())
+	{
+		return;
+	}
+
+	// Place the template car broadside in front of the player, without changing its Blueprint.
+	const FRotator Heading(0, StartRotation.Yaw, 0);
+	const FTransform Transform(FRotator(0, Heading.Yaw + 90.f, 0),
+		Walker->GetActorLocation() + Heading.Vector() * 400.f);
+	AascentPawn* Car = GetWorld()->SpawnActorDeferred<AascentPawn>(TestCarClass, Transform,
+		nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButDontSpawnIfColliding);
+	if (Car)
+	{
+		Car->AutoPossessPlayer = EAutoReceiveInput::Disabled;
+		Car->AutoPossessAI = EAutoPossessAI::Disabled;
+		Car->FinishSpawning(Transform);
+		TestCar = Car;
+	}
+	if (!TestCar.IsValid())
+	{
+		UE_LOG(Logascent, Warning, TEXT("Could not place the sports car near the walk test start."));
+	}
+}
