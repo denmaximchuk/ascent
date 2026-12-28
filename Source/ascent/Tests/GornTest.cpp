@@ -170,6 +170,9 @@ void TestDistrict(UWorld* World)
 			PC->ConsoleCommand(TEXT("Input.+key SpaceBar 1"));
 			Valid &= SUV && SUV->GetActorLocation().X > 0 && MaxGear >= 2;
 			break;
+		case 51: PC->ConsoleCommand(TEXT("Input.+key C 1")); break;
+		case 52: PC->ConsoleCommand(TEXT("Input.-key C")); break;
+		case 62: Shot(TEXT("11_Chase")); break;
 		case 69: View(12,-100,2.1,-21,9); break;
 		case 76: Shot(TEXT("03_Works")); break;
 		case 77: View(-31,36,1.83,-158,-2); break;

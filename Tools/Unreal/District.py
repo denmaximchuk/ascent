@@ -684,3 +684,18 @@ for x in (-124,-65):
     flat(x,-143,4.22,55,"Asphalt",.012)
     for j in [-1,1]:
         flat(x+2.28*j,-143,.34,54,"Soil",.016)
+
+# Thin animated translucent layers, no collision or simulation.
+zone = "Court"
+lamp(-118,-94,-1)
+zone = "Air"
+for x,y,h in [(117,-153,65),(32,-70,39)]:
+    for j in range(19):
+        size = (5+j*.82)*min(1,(20-j)*.16)
+        box(x+j**1.48*.72,y+j**1.43*.93,h+1+j*1.57,size*1.42,size,size,"Smoke",shape="Sphere")
+for x,y in [(34,-82),(130,-116)]:
+    for j in range(9):
+        size = .72+j*.21
+        box(x+j**1.42*.119,y,4.2+j*.4,size,size,size*1.6,"Vapour",shape="Sphere")
+    for j in range(27):
+        box(x+plant.uniform(-5,5),y+plant.uniform(-6,6),plant.uniform(1,6),.037,.037,.045,"Dust",shape="Sphere")

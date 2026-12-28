@@ -28,7 +28,7 @@ def make(name, tint, texture=None, size=300, rough=.78, metal=0, glow=0, floor=F
     key = "M_"+name
     if lib.does_asset_exist(folder+"/"+key):
         m = lib.load_asset(folder+"/"+key)
-        if name not in ("Wet","Puddle","Warm","Brick","Panel","Concrete","PanelGrey"):
+        if name not in ("Overcast","Wet","Asphalt","Puddle","Warm","Lamp","Brick","Panel","Concrete","PanelGrey","Sage","Tin","Blue","Oxide","Window","Glass","Pale","Cream","Teal","Amber","Smoke","Vapour","Dust"):
             return
         mel.delete_all_material_expressions(m)
     else:
@@ -69,7 +69,25 @@ def make(name, tint, texture=None, size=300, rough=.78, metal=0, glow=0, floor=F
             grime = node("TextureSample",texture=lib.load_asset(folder+"/T_Concrete"))
             link(pair("Divide",uv,node("Constant2Vector",r=135.,g=1480.)),grime,"UVs")
             base=pair("Multiply",base,pair("Add",grime,node("Constant",r=.66)))
-    if name=="Overcast":
+    if name in ("Smoke","Vapour","Dust"):
+        m.set_editor_property("blend_mode",u.BlendMode.BLEND_TRANSLUCENT)
+        m.set_editor_property("shading_model",u.MaterialShadingModel.MSM_UNLIT)
+        output(base,"EMISSIVE_COLOR")
+        drift = pair("Multiply",node("Time"),node("Constant3Vector",constant=u.LinearColor(-63.,-21.,-94.,0)))
+        pos = pair("Add",node("WorldPosition"),drift)
+        uv = node("ComponentMask",r=True,g=False,b=True,a=False)
+        link(pos,uv,"")
+        cloud = node("TextureSample",texture=lib.load_asset(folder+"/T_Sky"))
+        link(pair("Divide",uv,node("Constant",r=size)),cloud,"UVs")
+        edge = node("OneMinus")
+        link(node("Fresnel",exponent=1.,base_reflect_fraction=0.),edge,"")
+        density = pair("Multiply",pair("Multiply",edge,edge),node("Constant",r=glow))
+        output(pair("Multiply",density,cloud),"OPACITY")
+        if name=="Dust":
+            wave = node("Sine")
+            link(pair("Multiply",node("Time"),node("Constant",r=.21)),wave,"")
+            output(pair("Multiply",wave,node("Constant3Vector",constant=u.LinearColor(24,7,17,0))),"WORLD_POSITION_OFFSET")
+    elif name=="Overcast":
         m.set_editor_property("two_sided",True)
         m.set_editor_property("shading_model",u.MaterialShadingModel.MSM_UNLIT)
         output(base,"EMISSIVE_COLOR")
@@ -85,34 +103,37 @@ def make(name, tint, texture=None, size=300, rough=.78, metal=0, glow=0, floor=F
     u.log("GORN material "+name)
 
 
+make("Smoke",(.009,.013,.017),size=1450.,glow=1.5)
+make("Vapour",(.23,.28,.31),size=340.,glow=.93)
+make("Dust",(.96,.57,.27),size=110.,glow=2.)
 white = (1,1,1)
-make("Overcast",(3,3,3),"Sky")
-make("Asphalt",white,"Road",410,.64,floor=True)
-make("Wet",( .89,.92,.94),"Road",570,.56,floor=True)
-make("Puddle",(.041,.052,.061),rough=.2,metal=.19)
+make("Overcast",(.26,.39,.56),"Sky")
+make("Asphalt",white,"Road",410,.39,floor=True)
+make("Wet",( .89,.92,.94),"Road",570,.32,floor=True)
+make("Puddle",(.041,.052,.061),rough=.105,metal=.33)
 make("Dry",(1.54,1.42,1.3),"Road",430,.85,floor=True)
 make("Tar",(.57,.56,.58),"Road",265,.69,floor=True)
 make("Birch",(1.9,1.8,1.6),"Concrete",46)
 make("Soil",white,"Soil",330,floor=True)
 make("Grass",(.61,.8,.42),"Soil",195,floor=True)
 make("Walk",white,"Concrete",275,floor=True)
-make("Concrete",white,"Concrete")
+make("Concrete",(.83,.86,.81),"Concrete")
 make("Plaster",(1.44,1.31,1.03),"Concrete")
-make("Panel",white,"Panel",300)
+make("Panel",(.78,.82,.83),"Panel",300)
 make("PanelGrey",(.67,.78,.81),"Panel",300)
-make("Brick",white,"Brick",416)
+make("Brick",(.85,.78,.8),"Brick",416)
 make("DarkBrick",(.65,.61,.55),"Brick",416)
 make("Rust",white,"Rust",120,.68,.32)
 for name,tint in dict(Sage=white,Blue=(.55,.8,1.3),Oxide=(1.68,.56,.45),Tin=(1.38,1.25,1.4)).items():
-    make(name,tint,"Gate",230,.57,.27)
-make("Window",(.05,.085,.12),rough=.21,metal=.42)
-make("Glass",(.11,.155,.17),rough=.17,metal=.55)
-make("Warm",(1,.52,.18),glow=.62)
-make("Lamp",(1,.62,.26),glow=7)
+    make(name,tint,"Gate",230,.39,.39)
+make("Window",(.032,.053,.069),rough=.16,metal=.42)
+make("Glass",(.087,.117,.13),rough=.12,metal=.55)
+make("Warm",(1,.48,.165),glow=1.65)
+make("Lamp",(1,.51,.155),glow=14)
 make("Steel",(.085,.091,.092),rough=.46,metal=.46)
-for name,tint in dict(Charcoal=(.028,.03,.032),Cream=(.62,.572,.463),Amber=(.78,.32,.034),
-                      Red=(.45,.065,.037),Teal=(.024,.173,.166),Ochre=(.29,.19,.075),
-                      Wood=(.17,.085,.044),Leaf=(.125,.105,.038),Pale=(.34,.32,.26)).items():
+for name,tint in dict(Charcoal=(.028,.03,.032),Cream=(.48,.457,.36),Amber=(.6,.245,.04),
+                      Red=(.45,.065,.037),Teal=(.045,.127,.129),Ochre=(.29,.19,.075),
+                      Wood=(.17,.085,.044),Leaf=(.125,.105,.038),Pale=(.41,.39,.32)).items():
     make(name,tint)
 u.log("GORN materials complete")
 

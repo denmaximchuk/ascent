@@ -43,40 +43,38 @@ def new_map():
 
 def environment():
     spawn(u.PlayerStart, -116,-96,1.05,-90)
-    sun = spawn(u.DirectionalLight, 0,0,85,33,-29).get_component_by_class(u.DirectionalLightComponent)
-    sun.set_mobility(u.ComponentMobility.MOVABLE)
-    sun.set_intensity(.78)
-    sun.set_light_color(u.LinearColor(1,.87,.71,1))
-    sun.set_editor_property("light_source_angle",11.)
-    fill = spawn(u.DirectionalLight,0,0,80,-145,-36).get_component_by_class(u.DirectionalLightComponent)
-    fill.set_mobility(u.ComponentMobility.MOVABLE)
-    fill.set_cast_shadows(False)
-    fill.set_intensity(.43)
-    fill.set_light_color(u.LinearColor(.74,.82,1,1))
-    sky = spawn(u.SkyLight, 0,0,60).get_component_by_class(u.SkyLightComponent)
-    sky.set_mobility(u.ComponentMobility.MOVABLE)
-    sky.set_intensity(2.6)
-    fog = spawn(u.ExponentialHeightFog,0,0,4).get_component_by_class(u.ExponentialHeightFogComponent)
-    fog.set_fog_density(.013)
-    fog.set_fog_height_falloff(.34)
-    fog.set_fog_inscattering_color(u.LinearColor(.29,.335,.39,1))
-    fog.set_start_distance(1700)
-    volume = spawn(u.PostProcessVolume,0,0,0)
-    volume.set_editor_property("unbound",True)
-    post = volume.get_editor_property("settings")
-    post.set_editor_property("override_auto_exposure_bias",True)
-    post.set_editor_property("auto_exposure_bias",.35)
-    volume.set_editor_property("settings",post)
-    wind = spawn(u.AmbientSound,0,0,3).get_component_by_class(u.AudioComponent)
-    wind.set_sound(lib.load_asset("/Game/Gorn/Audio/SW_GornWind"))
-    wind.set_editor_property("volume_multiplier",.36)
-    for x,y,z in [(-129,-105,5),(-90,-95,5),(100,87,5),(99,113,5),(-47,28,3.3),(-97,79,4),(67,-114,6)]:
-        light = spawn(u.PointLight,x,y,z+.006*(y+100)).get_component_by_class(u.PointLightComponent)
-        light.set_mobility(u.ComponentMobility.MOVABLE)
-        light.set_cast_shadows(False)
-        light.set_intensity(480 if x==-47 else 1550)
-        light.set_attenuation_radius(1000)
-        light.set_light_color(u.LinearColor(1,.49,.21,1))
+    import IndustrialNoir as noir
+    import District
+    noir.dusk(spawn)
+    for (zone, surface, _, _), items in District.groups.items():
+        if surface != "Lamp":
+            continue
+        for index,(x,y,z,*_) in enumerate(items):
+            tint = noir.SODIUM
+            if zone=="Station":
+                power,radius,tint = 49,9,(1,.82,.59)
+            elif z==2.67:
+                power,radius = 10,5.2
+            elif z==3.33:
+                if index%3 and abs(x+47)>1:
+                    continue
+                power,radius = 9,6
+            elif z==5.04:
+                power,radius,tint = 32,10,(.63,.88,1)
+            else:
+                power,radius = 108,16
+            noir.fixture(spawn,x,y,z+.006*(y+100)-.27,power,radius,tint)
+    for name,x,y,z,volume,distance in [
+            ("GornWind",0,0,3,.26,0),("Plant",96,-109,12,.32,285),
+            ("Vent",34,-81,4,.37,38),("Vent",130,-115,4,.31,42),
+            ("Grid",75,-89,1,.26,16),("Grid",117,-89,1,.23,15)]:
+        actor = spawn(u.DistrictSound,x,y,z)
+        actor.set_editor_property("range_metres",distance)
+        sound = actor.get_component_by_class(u.AudioComponent)
+        wave = lib.load_asset("/Game/Gorn/Audio/SW_"+name)
+        assert wave and wave.get_editor_property("looping")
+        sound.set_sound(wave)
+        sound.set_editor_property("volume_multiplier",volume)
 
 
 def build():
@@ -93,7 +91,7 @@ def build():
         assert mat and shapes[shape], surface
         comp = batch(zone+"_"+surface+"_"+shape,shapes[shape],mat,solid,transforms)
         assert comp.get_instance_count()==len(items)
-        if surface in ("Overcast","Wet","Soil","Grass","Asphalt","Walk","Puddle","Lamp","Warm","Window","Glass") or zone=="Edge":
+        if surface in ("Smoke","Vapour","Dust","Overcast","Wet","Soil","Grass","Asphalt","Walk","Puddle","Lamp","Warm","Window","Glass") or zone=="Edge":
             comp.set_cast_shadow(False)
         if not solid and max(max(t[3:6]) for t in items)<3:
             comp.set_cull_distances(12500,17500)
