@@ -181,7 +181,7 @@ void AascentPawn::EndPlay(EEndPlayReason::Type EndPlayReason)
 void AascentPawn::Tick(float Delta)
 {
 	Super::Tick(Delta);
-	UpdateVehicleAudio();
+	UpdateVehicleAudio(Delta);
 
 	// add some angular damping if the vehicle is in midair
 	bool bMovingOnGround = ChaosVehicleMovement->IsMovingOnGround();

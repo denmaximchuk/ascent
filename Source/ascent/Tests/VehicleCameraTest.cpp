@@ -108,7 +108,7 @@ void StartCameraTest(UWorld* World)
 		return;
 	}
 	FTimerHandle Timer;
-	World->GetTimerManager().SetTimer(Timer, [World, bCheckAudio, Step = 0, ApproachTicks = 0, Forward = FRotator::ZeroRotator,
+	World->GetTimerManager().SetTimer(Timer, [World, bCheckAudio, Step = 0, ApproachTicks = 0, StopTicks = 0, Forward = FRotator::ZeroRotator,
 		InitialYaw = 0., WheelStart = FQuat::Identity, CoastSpeed = 0., BrakeSpeed = 0.,
 		Vehicle = TWeakObjectPtr<AascentPawn>()]() mutable
 	{
@@ -147,6 +147,8 @@ void StartCameraTest(UWorld* World)
 		}
 		const FRotator Rotation = Active ? Active->GetRelativeRotation() : FRotator::ZeroRotator;
 		const double Speed = Pawn ? Pawn->GetVelocity().Size() : 0.;
+		// Respect the parking interlock on surfaces with a longer stopping distance.
+		if (Step == 52 && bOK && Speed >= 10. && StopTicks++ < 6) return;
 		if (Step == 3) Forward = Rotation;
 		const FRotator Offset = (Rotation - Forward).GetNormalized();
 		if (Step == 15) bOK &= FMath::IsNearlyEqual(Offset.Yaw, 110., 0.1);

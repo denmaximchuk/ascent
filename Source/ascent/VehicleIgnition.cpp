@@ -46,6 +46,8 @@ void AascentPawn::SetEngineRunning(bool bRunning)
 	ChaosVehicleMovement->SetMaxEngineTorque(bRunning ? ChaosVehicleMovement->EngineSetup.MaxTorque : 0.f);
 	if (!bRunning)
 	{
+		LastDriveGear = 0;
+		ShiftTimeLeft = 0.f;
 		ChaosVehicleMovement->SetThrottleInput(0.f);
 		ChaosVehicleMovement->SetTargetGear(0, true);
 	}
@@ -82,7 +84,7 @@ void AascentPawn::FinishStart()
 	Pull->Play();
 }
 
-void AascentPawn::UpdateVehicleAudio()
+void AascentPawn::UpdateVehicleAudio(float DeltaSeconds)
 {
 	const int32 View = IsPlayerControlled() ? CameraIndex : INDEX_NONE;
 	const bool bCabin = View == 0;
@@ -102,13 +104,27 @@ void AascentPawn::UpdateVehicleAudio()
 	if (EngineState == EAscentEngineState::Running)
 	{
 		const float RPM = GetEngineRPM();
+		const int32 Gear = ChaosVehicleMovement->GetCurrentGear();
+		// Chaos passes through neutral while shifting. Compare engaged forward gears.
+		if (Gear > 0 && LastDriveGear > 0 && Gear != LastDriveGear)
+		{
+			ShiftPitch = Gear > LastDriveGear ? .83f : 1.12f;
+			ShiftTimeLeft = .34f;
+			UE_LOG(LogTemp, Verbose, TEXT("Engine audio shift %d -> %d at %.0f RPM"), LastDriveGear, Gear, RPM);
+		}
+		if (Gear != 0) LastDriveGear = Gear;
+		ShiftTimeLeft = FMath::Max(0.f, ShiftTimeLeft - DeltaSeconds);
+		const float Shift = ShiftTimeLeft / .34f;
+		const float Cut = Gear == 0 && LastDriveGear > 0 ? .4f : 1.f - .58f * Shift;
 		const float Blend = FMath::Clamp((RPM - 900.f) / 1100.f, 0.f, 1.f);
 		const float Load = FMath::Max(ChaosVehicleMovement->GetThrottleInput(),
 			ChaosVehicleMovement->GetCurrentGear() < 0 ? ChaosVehicleMovement->GetBrakeInput() : 0.f);
 		Idle->SetPitchMultiplier(FMath::Clamp(RPM / 810.f, .75f, 2.f));
-		Pull->SetPitchMultiplier(FMath::Clamp(RPM / 1980.f, .5f, 3.5f));
+		// Leave headroom below the default mixer pitch ceiling even at redline.
+		const float Rev = FMath::Clamp(RPM / FMath::Max(1.f, ChaosVehicleMovement->EngineSetup.MaxRPM), 0.f, 1.f);
+		Pull->SetPitchMultiplier(FMath::Min(1.98f, (.47f + 1.51f * Rev) * FMath::Lerp(1.f, ShiftPitch, Shift)));
 		Idle->SetVolumeMultiplier(Gain * (.52f - .5f * Blend));
-		Pull->SetVolumeMultiplier(Gain * (.035f + .43f * Blend + .35f * Load));
+		Pull->SetVolumeMultiplier(Gain * Cut * (.035f + .43f * Blend + .35f * Load));
 	}
 	const float Speed = FMath::Abs(ChaosVehicleMovement->GetForwardSpeed());
 	bool bRolling = false;

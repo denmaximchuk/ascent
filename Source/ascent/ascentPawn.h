@@ -100,7 +100,10 @@ class AascentPawn : public AWheeledVehiclePawn
 	void FinishStart();
 	void SetEngineRunning(bool bRunning);
 	void CreateVehicleAudio();
-	void UpdateVehicleAudio();
+	int32 LastDriveGear = 0;
+	float ShiftTimeLeft = 0.f;
+	float ShiftPitch = 1.f;
+	void UpdateVehicleAudio(float DeltaSeconds = 0.f);
 
 	/** Cast pointer to the Chaos Vehicle movement component */
 	TObjectPtr<UChaosWheeledVehicleMovementComponent> ChaosVehicleMovement;

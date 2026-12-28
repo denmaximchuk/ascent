@@ -1,12 +1,14 @@
 # Архитектура и состояние проекта
 
+Основная карта игры и редактора — `/Game/Gorn/Maps/L_Gorn_District01`. [Район, генерация и проверки](GornDistrict.md).
+
 ## Подготовленные ресурсы вне игрового модуля
 
 [Luxury SUV](LuxurySUVExport.md) хранится в SourceAssets. Два оформления используют общие статические сетки и собственное скелетное шасси из пяти костей. Вариант определяют материалы. Маски записаны в PNG, настройки PBR и точки привязки — в JSON. В Unreal используется Gorn Worn из `/Game/Vehicles/LuxurySUV`. [ALuxurySUV](../Source/ascent/LuxurySUV.cpp) наследует ввод и камеры AascentPawn. BP_LuxurySUV_Pawn использует этот класс. Видимые колёса прикреплены к костям ступиц и получают смещение подвески, угол поворота и вращение от UChaosVehicleWheel. Коллизия сосредоточена на корневой кости в PA_LuxurySUV. Визуальные компоненты не участвуют в расчёте столкновений.
 
 ## Текущая реализация v0.01 — пеший режим и автомобиль
 
-Для карт с префиксом `VehicleBasic` в `Config/DefaultEngine.ini` задан `AAscentWalkGameMode`. Явный GameMode Override уровня имеет приоритет. Глобальный BP_VehicleAdvGameMode сохранён. Для сравнения со штатным запуском можно временно выбрать его в World Settings без сохранения карты.
+Для карт с префиксами `L_Gorn_District01` и `VehicleBasic` в `Config/DefaultEngine.ini` задан `AAscentWalkGameMode`. Явный GameMode Override уровня имеет приоритет. Глобальный BP_VehicleAdvGameMode сохранён. Для сравнения со штатным запуском можно временно выбрать его в World Settings без сохранения карты.
 
 - `AAscentCharacter` использует капсулу радиусом 34 см и полувысотой 92 см. Камера находится на 72 см выше центра, то есть примерно на 164 см от основания капсулы. За гравитацию, контакт с землёй и ходьбу отвечает CharacterMovement. Скорость задаёт его свойство Max Walk Speed (150 см/с по умолчанию).
 - AAscentTestController передаёт управление через Possess. В PawnClientRestart персонажа подключаются IMC_Default и IMC_MouseLook, при потере управления они снимаются. Персонаж обрабатывает IA_Move и IA_MouseLook. Контроллер создаёт общий контекст Enhanced Input для E, подключает автомобильные контексты и виджет скорости и передачи на время поездки. После смены режима удерживаемые клавиши WASD нужно отпустить.
@@ -27,7 +29,7 @@
 | `ascent.uproject` | Один модуль `ascent` типа Runtime. EngineAssociation задан GUID. |
 | `Source/ascent.Target.cs`, `Source/ascentEditor.Target.cs` | Цели Game и Editor, BuildSettings V8, порядок включения заголовков Unreal5_9. |
 | `Source/ascent/ascent.Build.cs` | Зависимости Core, CoreUObject, Engine, InputCore, EnhancedInput, ChaosVehicles, PhysicsCore, UMG и Slate. |
-| `Config/DefaultEngine.ini` | Карта игры и редактора — `/Game/VehicleTemplate/Maps/VehicleBasic`. Глобальный режим — `BP_VehicleAdvGameMode`. Стандартный GameInstance. Есть перенаправления TP_VehicleAdv. |
+| `Config/DefaultEngine.ini` | Исходная карта шаблона — `/Game/VehicleTemplate/Maps/VehicleBasic`. Глобальный режим — `BP_VehicleAdvGameMode`. Стандартный GameInstance. Есть перенаправления TP_VehicleAdv. |
 | Там же | Desktop, DX12 и SM6 для D3D12, включены настройки трассировки лучей и виртуальных теней. Физика — `bSubstepping=False`, `bSubsteppingAsync=True`. |
 | `Config/DefaultInput.ini` | EnhancedPlayerInput и EnhancedInputComponent. Сохранились старые ActionMappings и AxisMappings. Реальные назначения следует сверять с активными Input Mapping Contexts (IMC). |
 | `Config/DefaultGame.ini` | Название пока `Vehicle Game Template`. |
@@ -96,7 +98,7 @@
 
 В Off и Starting газ заблокирован, предел момента Chaos равен нулю, автоматическое преобразование тормоза в реверс отключено. При выключении включается нейтраль. Скорости физического тела не меняются кодом зажигания. При запуске восстанавливаются максимальный момент и исходный режим тормоза машины. Внутреннюю симуляцию Chaos не останавливаем. Для HUD обороты до запуска равны нулю, после запуска — GetEngineRotationSpeed. UascentUI рисует состояние, подсказку и обороты поверх существующего виджета.
 
-В Blueprint автомобиля можно изменить Ignition → Start Duration и Sound у компонентов Starter, Catch, Idle, Pull, Stop и Tyres. Для Idle, Pull и Tyres нужны зацикленные звуки. Пространственные источники расположены на автомобиле. Слои двигателя смешиваются по оборотам и положению педали. Для шин используются продольная скорость и контакт с поверхностью. В Driver ниже громкость и включён фильтр низких частот, в Hood громкость выше. После выхода действует наружный звук.
+В Blueprint автомобиля можно изменить Ignition → Start Duration и Sound у компонентов Starter, Catch, Idle, Pull, Stop и Tyres. Для Idle, Pull и Tyres нужны зацикленные звуки. Пространственные источники расположены на автомобиле. Слои двигателя смешиваются по оборотам и положению педали. Высота звука под нагрузкой зависит от доли максимальных оборотов. При переключении Chaos через нейтраль ослабевает звук тяги, при включении новой передачи тон кратковременно снижается на повышении и растёт на понижении. Возврат занимает 0,34 с. Настройки коробки не менялись. Для шин используются продольная скорость и контакт с поверхностью. В Driver ниже громкость и включён фильтр низких частот, в Hood громкость выше. После выхода действует наружный звук.
 
 [Генератор](../Tools/Unreal/VehicleAudio.py) создаёт [шесть исходных WAV](../SourceAssets/Audio) из синусоид и фильтрованного шума и импортирует их в [Content/Vehicles/Audio](../Content/Vehicles/Audio). Оригинальные временные эффекты проекта ASCENT. Сторонних записей и сэмплов нет, дополнительные лицензии и атрибуция не требуются. Повторный запуск через PythonScript commandlet перезапишет эти файлы. Для игры он не нужен.
 
