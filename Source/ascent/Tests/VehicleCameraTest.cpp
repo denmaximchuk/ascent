@@ -4,6 +4,9 @@
 #include "AscentCharacter.h"
 #include "AscentTestController.h"
 #include "ascentPawn.h"
+#include "LuxurySUV.h"
+#include "ChaosWheeledVehicleMovementComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "Camera/CameraComponent.h"
 #include "Engine/World.h"
 #include "Kismet/KismetSystemLibrary.h"
@@ -65,7 +68,16 @@ constexpr FStep Steps[] = {
 	{EView::Driver, TEXT("-key C")},
 	{EView::Driver, TEXT("+key E 1")},
 	{EView::Walk, TEXT("-key E")},
-	{EView::Walk, TEXT("-key SpaceBar")}
+	{EView::Walk, TEXT("-key SpaceBar")},
+	{EView::Walk, TEXT("+key E 1")},
+	{EView::Driver, TEXT("-key E")},
+	{EView::Driver, TEXT("+key S 1")},
+	{EView::Driver, TEXT("+key D 1")},
+	{EView::Driver, TEXT("")},
+	{EView::Driver, TEXT("")},
+	{EView::Driver, TEXT("")},
+	{EView::Driver, TEXT("-key D")},
+	{EView::Driver, TEXT("-key S")}
 };
 
 void StartCameraTest(UWorld* World)
@@ -75,7 +87,8 @@ void StartCameraTest(UWorld* World)
 		return;
 	}
 	FTimerHandle Timer;
-	World->GetTimerManager().SetTimer(Timer, [World, Step = 0, ApproachTicks = 0, Forward = FRotator::ZeroRotator]() mutable
+	World->GetTimerManager().SetTimer(Timer, [World, Step = 0, ApproachTicks = 0, Forward = FRotator::ZeroRotator,
+		InitialYaw = 0., WheelStart = FQuat::Identity]() mutable
 	{
 		if (Step == 1 && ApproachTicks++ < 3)
 		{
@@ -118,6 +131,33 @@ void StartCameraTest(UWorld* World)
 		if (Step == 7) bOK &= FMath::IsNearlyEqual(Offset.Pitch, -60., 0.1);
 		if (Step == 9) bOK &= Rotation.Equals(Forward, 0.1);
 		if (Step >= 28 && Step <= 33) bOK &= Speed > 100.;
+		if (Car && !FParse::Param(FCommandLine::Get(), TEXT("SportsCar")))
+		{
+			bOK &= Car->IsA<ALuxurySUV>();
+			auto* Wheel = FindObjectFast<UStaticMeshComponent>(Car, TEXT("Wheel0"));
+			bOK &= Wheel && Wheel->GetStaticMesh();
+			if (Step == 3)
+			{
+				const FVector Center = Car->GetActorLocation() + 80. * Car->GetActorUpVector();
+				FHitResult Hit;
+				bOK &= World->LineTraceSingleByChannel(Hit, Center + Car->GetActorRightVector() * 200.,
+					Center, ECC_Pawn) && Hit.GetActor() == Car;
+			}
+			if (Step == 47 && Wheel)
+			{
+				InitialYaw = Car->GetActorRotation().Yaw;
+				WheelStart = Wheel->GetRelativeRotation().Quaternion();
+			}
+			if (Step == 52 && Wheel)
+			{
+				const auto& Drive = Car->GetChaosVehicleMovement();
+				const double Turn = FMath::Abs(FMath::FindDeltaAngleDegrees(InitialYaw, Car->GetActorRotation().Yaw));
+				UE_LOG(LogTemp, Display, TEXT("SUV reverse=%.1f yawChange=%.2f wheel=%s"),
+					Drive->GetForwardSpeed(), Turn, *Wheel->GetRelativeRotation().ToString());
+				bOK &= Drive->GetForwardSpeed() < -100.f && Turn > 1.
+					&& !WheelStart.Equals(Wheel->GetRelativeRotation().Quaternion(), 0.01);
+			}
+		}
 		UE_LOG(LogTemp, Display, TEXT("CameraTest %d %s %s speed=%.1f rotation=%s local=%s"), Step,
 			bOK ? TEXT("OK") : TEXT("FAIL"), *GetNameSafe(Active), Speed, *Rotation.ToString(),
 			Active ? *Pawn->GetActorTransform().InverseTransformPosition(Active->GetComponentLocation()).ToString() : TEXT("-"));

@@ -14,7 +14,10 @@ AAscentWalkGameMode::AAscentWalkGameMode()
 	PlayerControllerClass = AAscentTestController::StaticClass();
 	static ConstructorHelpers::FClassFinder<AascentPawn> SportsCar(
 		TEXT("/Game/VehicleTemplate/Blueprints/SportsCar/BP_SportsCar_Pawn"));
-	TestCarClass = SportsCar.Class;
+	static ConstructorHelpers::FClassFinder<AascentPawn> SUV(
+		TEXT("/Game/Vehicles/LuxurySUV/BP_LuxurySUV_Pawn"));
+	TestCarClass = SUV.Succeeded() && !FParse::Param(FCommandLine::Get(), TEXT("SportsCar"))
+		? SUV.Class : SportsCar.Class;
 }
 
 void AAscentWalkGameMode::FinishRestartPlayer(AController* NewPlayer, const FRotator& StartRotation)
@@ -41,6 +44,6 @@ void AAscentWalkGameMode::FinishRestartPlayer(AController* NewPlayer, const FRot
 	}
 	if (!TestCar.IsValid())
 	{
-		UE_LOG(Logascent, Warning, TEXT("Could not place the sports car near the walk test start."));
+		UE_LOG(Logascent, Warning, TEXT("Could not place the test vehicle near the walk test start."));
 	}
 }
