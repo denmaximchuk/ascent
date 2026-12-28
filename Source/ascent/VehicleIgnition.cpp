@@ -149,3 +149,11 @@ void AascentPawn::UpdateVehicleAudio(float DeltaSeconds)
 		Tyres->Stop();
 	}
 }
+
+void AascentPawn::SetEngineLoops(const TCHAR* IdleAsset, const TCHAR* PullAsset)
+{
+	ConstructorHelpers::FObjectFinder<USoundWave> IdleLoop(IdleAsset);
+	ConstructorHelpers::FObjectFinder<USoundWave> PullLoop(PullAsset);
+	if (IdleLoop.Succeeded()) Idle->SetSound(IdleLoop.Object);
+	if (PullLoop.Succeeded()) Pull->SetSound(PullLoop.Object);
+}

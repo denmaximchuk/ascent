@@ -5,6 +5,7 @@
 #include "AscentTestController.h"
 #include "ascentPawn.h"
 #include "LuxurySUV.h"
+#include "GornMuscleCar.h"
 #include "ChaosWheeledVehicleMovementComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/AudioComponent.h"
@@ -190,7 +191,7 @@ void StartCameraTest(UWorld* World)
 		}
 		if (Car && !FParse::Param(FCommandLine::Get(), TEXT("SportsCar")))
 		{
-			bOK &= Car->IsA<ALuxurySUV>();
+			bOK &= FParse::Param(FCommandLine::Get(),TEXT("LuxurySUV")) ? Car->IsA<ALuxurySUV>() : Car->IsA<AGornMuscleCar>();
 			auto* Wheel = FindObjectFast<UStaticMeshComponent>(Car, TEXT("Wheel0"));
 			bOK &= Wheel && Wheel->GetStaticMesh();
 			if (Step == 3)
@@ -209,7 +210,7 @@ void StartCameraTest(UWorld* World)
 			{
 				const auto& Drive = Car->GetChaosVehicleMovement();
 				const double Turn = FMath::Abs(FMath::FindDeltaAngleDegrees(InitialYaw, Car->GetActorRotation().Yaw));
-				UE_LOG(LogTemp, Display, TEXT("SUV reverse=%.1f yawChange=%.2f wheel=%s"),
+				UE_LOG(LogTemp, Display, TEXT("Rig reverse=%.1f yawChange=%.2f wheel=%s"),
 					Drive->GetForwardSpeed(), Turn, *Wheel->GetRelativeRotation().ToString());
 				bOK &= Drive->GetForwardSpeed() < -100.f && Turn > 1.
 					&& !WheelStart.Equals(Wheel->GetRelativeRotation().Quaternion(), 0.01);

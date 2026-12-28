@@ -109,6 +109,7 @@ class AascentPawn : public AWheeledVehiclePawn
 	TObjectPtr<UChaosWheeledVehicleMovementComponent> ChaosVehicleMovement;
 
 protected:
+	void SetEngineLoops(const TCHAR* IdleAsset, const TCHAR* PullAsset);
 	UCameraComponent* GetHoodCamera() const { return HoodCamera; }
 	virtual void ActivateView(int32 Index);
 

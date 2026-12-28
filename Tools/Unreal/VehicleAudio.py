@@ -30,7 +30,18 @@ def effect(kind, duration, loop):
         low += .042 * (noise-low)
         mid += .32 * (noise-mid)
         fade = min(1., t/.025, (duration-t)/.045)
-        if kind == "Tyres":
+        if kind.startswith("V8"):
+            # Eight unequal exhaust pulses over two revolutions. Integer cycles per loop.
+            pull = kind == "V8Pull"
+            cycle = (20 if pull else 6.75) * t + .009*sin(tau*2*t)
+            phase = cycle * 8
+            beat = (1.,.51,.8,.42,.68,1.,.34,.83)[int(phase)%8]
+            pulse = beat*exp(-4*(phase%1))
+            value = (.41*sin(tau*phase) + .29*sin(tau*phase*.5) +
+                     .2*sin(tau*phase*1.5) + .18*sin(tau*phase*2) +
+                     (.53 if pull else .32)*(low + mid*.24) +
+                     pulse*(.78*sin(tau*phase*3)+.43*mid))*(.93+.07*sin(tau*cycle))
+        elif kind == "Tyres":
             value = (mid*.32 + low*.54 + noise*.055) * (1+.09*sin(tau*3*t))
         elif kind == "Starter":
             phase += (360 + 82*sin(tau*6*t) + 60*x)/rate
@@ -62,5 +73,9 @@ def effect(kind, duration, loop):
     u.log("VehicleAudio saved "+str(sound.get_name()))
 
 
-for name, seconds in (("Starter",1), ("Catch",.53), ("Idle",4), ("Pull",4), ("Stop",.68), ("Tyres",4)):
-    effect(name, seconds, seconds == 4)
+if "AshAudio" in u.SystemLibrary.get_command_line():
+    effect("V8Idle",4,True)
+    effect("V8Pull",4,True)
+else:
+    for name, seconds in (("Starter",1), ("Catch",.53), ("Idle",4), ("Pull",4), ("Stop",.68), ("Tyres",4)):
+        effect(name, seconds, seconds == 4)

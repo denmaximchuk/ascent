@@ -716,7 +716,8 @@ void SAscentInterface::Test()
     switch(F)
     {
     case 60: Check(District && Blocks.Num()>=130,TEXT("district")); P->ConsoleCommand(TEXT("Input.+key W 1")); break;
-    case 94: P->ConsoleCommand(TEXT("Input.-key W")); break;
+    // Approach for 1.33 s at 30 Hz. Entry range includes the vertical distance to the chassis origin.
+    case 100: P->ConsoleCommand(TEXT("Input.-key W")); break;
     case 139: Shot(TEXT("Foot")); Check(Available && FMath::IsNearlyEqual(Bearing,-HALF_PI,.02f),TEXT("entry")); break;
     case 146: P->ConsoleCommand(TEXT("Input.+key E 1")); break;
     case 149: P->ConsoleCommand(TEXT("Input.-key E")); break;

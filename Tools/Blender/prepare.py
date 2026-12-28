@@ -67,9 +67,9 @@ def export(name,objects):
     assert 'FINISHED' in result
 
 
-def rig(centers):
+def rig(centers, model='LuxurySUV'):
     scene=b.context.scene
-    arm=b.data.armatures.new('LuxurySUV')
+    arm=b.data.armatures.new(model)
     obj=b.data.objects.new('Armature',arm)
     scene.collection.objects.link(obj)
     select([obj])
@@ -94,7 +94,7 @@ def rig(centers):
             faces.extend([[start+q[i] for i in t] for t in ((0,1,2),(0,2,3))])
     b.ops.object.mode_set(mode='OBJECT')
     obj.show_in_front=True
-    me=b.data.meshes.new('SKM_LuxurySUV')
+    me=b.data.meshes.new('SKM_'+model)
     me.from_pydata(verts,[],faces)
     proxy=b.data.objects.new(me.name,me)
     scene.collection.objects.link(proxy)
@@ -102,7 +102,7 @@ def rig(centers):
         proxy.vertex_groups.new(name=name).add(list(range(i*8,i*8+8)),1,'REPLACE')
     proxy.parent=obj
     proxy.modifiers.new('Skin','ARMATURE').object=obj
-    export('SKM_LuxurySUV',[obj,proxy])
+    export('SKM_'+model,[obj,proxy])
     proxy.hide_render=True
     proxy.hide_set(True)
     return obj

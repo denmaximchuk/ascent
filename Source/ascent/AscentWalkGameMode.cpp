@@ -16,8 +16,11 @@ AAscentWalkGameMode::AAscentWalkGameMode()
 		TEXT("/Game/VehicleTemplate/Blueprints/SportsCar/BP_SportsCar_Pawn"));
 	static ConstructorHelpers::FClassFinder<AascentPawn> SUV(
 		TEXT("/Game/Vehicles/LuxurySUV/BP_LuxurySUV_Pawn"));
-	TestCarClass = SUV.Succeeded() && !FParse::Param(FCommandLine::Get(), TEXT("SportsCar"))
-		? SUV.Class : SportsCar.Class;
+	static ConstructorHelpers::FClassFinder<AascentPawn> Muscle(
+		TEXT("/Game/Vehicles/GornMuscleCar/BP_GornMuscleCar_Pawn"));
+	TestCarClass = Muscle.Class;
+	if (!TestCarClass || FParse::Param(FCommandLine::Get(), TEXT("LuxurySUV"))) TestCarClass = SUV.Class;
+	if (!TestCarClass || FParse::Param(FCommandLine::Get(), TEXT("SportsCar"))) TestCarClass = SportsCar.Class;
 }
 
 void AAscentWalkGameMode::FinishRestartPlayer(AController* NewPlayer, const FRotator& StartRotation)
@@ -29,7 +32,7 @@ void AAscentWalkGameMode::FinishRestartPlayer(AController* NewPlayer, const FRot
 		return;
 	}
 
-	// Place the template car broadside in front of the player, without changing its Blueprint.
+	// Place the selected car broadside in front of the player, without changing its Blueprint.
 	const FRotator Heading(0, StartRotation.Yaw, 0);
 	const FTransform Transform(FRotator(0, Heading.Yaw + 90.f, 0),
 		Walker->GetActorLocation() + Heading.Vector() * 400.f);

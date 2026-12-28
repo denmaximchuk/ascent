@@ -1,6 +1,6 @@
 #pragma once
 
-#include "ascentPawn.h"
+#include "RigVehicle.h"
 #include "ChaosVehicleWheel.h"
 #include "LuxurySUV.generated.h"
 
@@ -21,22 +21,9 @@ public:
 };
 
 UCLASS()
-class ALuxurySUV : public AascentPawn
+class ALuxurySUV : public ARigVehicle
 {
 	GENERATED_BODY()
 public:
 	ALuxurySUV();
-	virtual void Tick(float DeltaSeconds) override;
-
-#if WITH_EDITOR
-	UFUNCTION(BlueprintCallable, Category="SUV Import")
-	static UPhysicsAsset* CreateChassis(USkeletalMesh* RigAsset);
-#endif
-
-private:
-	UPROPERTY(VisibleAnywhere)
-	TArray<TObjectPtr<UStaticMeshComponent>> Rims;
-
-	UPROPERTY(VisibleAnywhere)
-	TObjectPtr<UStaticMeshComponent> SteeringWheel;
 };

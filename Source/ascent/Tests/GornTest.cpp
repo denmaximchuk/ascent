@@ -1,12 +1,18 @@
 #include "CoreMinimal.h"
 #if WITH_DEV_AUTOMATION_TESTS
 #include "AscentCharacter.h"
-#include "LuxurySUV.h"
+#include "GornMuscleCar.h"
+#include "DrivingFXComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
 #include "ChaosWheeledVehicleMovementComponent.h"
 #include "Components/AudioComponent.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
+#include "Engine/DirectionalLight.h"
+#include "Components/LightComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "TimerManager.h"
@@ -107,7 +113,7 @@ void TestDistrict(UWorld* World)
 	{
 		auto* PC = World->GetFirstPlayerController();
 		if (!PC || !PC->GetPawn()) return;
-		auto* SUV = Cast<ALuxurySUV>(PC->GetPawn());
+		auto* Car = Cast<AascentPawn>(PC->GetPawn());
 		auto Shot = [](const TCHAR* Name)
 		{
 			if (FApp::CanEverRender()) FScreenshotRequest::RequestScreenshot(
@@ -120,12 +126,137 @@ void TestDistrict(UWorld* World)
 			Cam->SetActorLocationAndRotation(FVector(X,Y,Z+.006*(Y+100))*100,FRotator(Pitch,Yaw,0));
 			PC->SetViewTarget(Cam.Get());
 		};
+		// Dedicated live-physics capture. The driving sequence uses normal pawn controls.
+		if (Frame >= 8 && FParse::Param(FCommandLine::Get(),TEXT("AshDrive")))
+		{
+			auto* Ash = Cast<AGornMuscleCar>(Car);
+			if (!Ash)
+			{
+				UE_LOG(LogTemp,Error,TEXT("AshDrive missing driver"));
+				UKismetSystemLibrary::QuitGame(World,PC,EQuitPreference::Quit,false);
+				return;
+			}
+			auto* FX = Ash->DrivingFX.Get();
+			auto* Drive = Ash->GetChaosVehicleMovement().Get();
+			const auto& Rear = Drive->GetWheelState(2);
+			const auto& Front = Drive->GetWheelState(0);
+			const FVector P = Car->GetActorLocation();
+			const auto* Steering = FindObjectFast<UStaticMeshComponent>(Car,TEXT("SteeringWheel"));
+			auto Count = [FX](const TCHAR* Key){ return FX->Bursts.FindRef(FName(Key)); };
+			auto Lens = [&](FVector Offset, double Fov)
+			{
+				if (!Cam.IsValid()) Cam = World->SpawnActor<ACameraActor>();
+				Cam->GetCameraComponent()->SetFieldOfView(Fov);
+				const FVector Eye = P + Offset;
+				Cam->SetActorLocationAndRotation(Eye,(P+FVector(0,0,66)-Eye).Rotation());
+				PC->SetViewTarget(Cam.Get());
+			};
+			if (Frame <= 58 || Frame%10==0 || Frame >= 117)
+				UE_LOG(LogTemp,Display,TEXT("AshDrive %d pos=%s yaw=%.1f speed=%.1f torque=%.1f/%.1f slip=%.1f side=%.1f brake=%.1f steer=%.1f tracks=%d chalk=%d drift=%d rush=%d exhaust=%d water=%d dust=%d"),
+					Frame,*P.ToString(),Car->GetActorRotation().Yaw,Drive->GetForwardSpeed(),Front.DriveTorque,Rear.DriveTorque,
+					Rear.SlipMagnitude,Rear.SkidMagnitude,Rear.BrakeTorque,Steering ? Steering->GetRelativeRotation().Roll : 0.,
+					FX->TrackCount(),Count(TEXT("NS_Chalk")),Count(TEXT("NS_Hatch")),Count(TEXT("NS_Rush")),
+					Count(TEXT("NS_Breath")),Count(TEXT("NS_Spray")),Count(TEXT("NS_Silt")));
+			switch(Frame)
+			{
+			case 8:
+				PC->ConsoleCommand(TEXT("Input.-key E"));
+				Valid &= FX->Bursts.IsEmpty() && !FX->TrackCount() && Drive->DifferentialSetup.DifferentialType == EVehicleDifferential::RearWheelDrive;
+				break;
+			case 9: PC->ConsoleCommand(TEXT("Input.+key I 1")); break;
+			case 10: PC->ConsoleCommand(TEXT("Input.-key I")); break;
+			case 15: Shot(TEXT("AshDriver")); break;
+			case 16: Car->DoToggleCamera(); break;
+			case 17: Lens({486,-470,141},57); break;
+			case 20: Shot(TEXT("AshCourt")); break;
+			case 21: Lens({309,-203,111},50); break;
+			case 24: Shot(TEXT("AshPaint")); break;
+			case 25:
+				for (TActorIterator<ADirectionalLight> It(World); It; ++It)
+					It->GetLightComponent()->SetVisibility(false);
+				Lens({-431,311,106},62); break;
+			case 28: Shot(TEXT("AshNight")); break;
+			case 29:
+				Valid &= Count(TEXT("NS_Breath"))>0 && !FX->TrackCount() && !Count(TEXT("NS_Chalk"));
+				for (TActorIterator<ADirectionalLight> It(World); It; ++It)
+					It->GetLightComponent()->SetVisibility(true);
+				PC->SetViewTarget(Car);
+				Car->DoThrottle(.17f);
+				break;
+			case 32:
+				Valid &= !FX->TrackCount() && !Count(TEXT("NS_Rush"));
+				Car->DoThrottle(1.f);
+				break;
+			case 37:
+				Valid &= FMath::Abs(Rear.DriveTorque)>1 && FMath::Abs(Front.DriveTorque)<.01f;
+				break;
+			case 49: Car->DoSteering(-1.f); break;
+			case 50:
+				Car->DoThrottle(0);
+				Car->DoHandbrakeStart();
+				break;
+			case 51:
+				Valid &= Drive->GetHandbrakeInput() && Steering && FMath::Abs(Steering->GetRelativeRotation().Roll)>5;
+				break;
+			case 53: Car->DoSteering(0); break;
+			case 55: Car->DoBrake(.72f); break;
+			case 58: Car->DoBrake(0); break;
+			case 62: Shot(TEXT("AshStop")); break;
+			case 65:
+				Valid &= FX->TrackCount()>0 && FX->TrackCount()<=384 && Count(TEXT("NS_Chalk"))>0 && Count(TEXT("NS_Hatch"))>0 && Count(TEXT("NS_Rush"))>0;
+				PC->ConsoleCommand(TEXT("Input.+key I 1"));
+				break;
+			case 66: PC->ConsoleCommand(TEXT("Input.-key I")); break;
+			case 73:
+				FX->Bursts.Reset();
+				break;
+			case 115:
+				Valid &= FX->Bursts.IsEmpty();
+				Valid &= FX->TrackCount()==0 && Ash->GetEngineState()==EAscentEngineState::Off;
+				Shot(TEXT("AshCleared"));
+				break;
+			// Independent surface probes after the driving capture. Coast across two
+			// real District01 overlays with one axle on the mapped water/soil patches.
+			case 117:
+				Car->DoHandbrakeStop();
+				Car->SetActorLocationAndRotation(FVector(-15400,3783,90),FRotator::ZeroRotator,false,nullptr,ETeleportType::TeleportPhysics);
+				break;
+			case 121:
+			case 131:
+				Car->GetMesh()->SetPhysicsLinearVelocity(FVector(980,0,0));
+				break;
+			case 125:
+				Valid &= Count(TEXT("NS_Spray"))>0;
+				Car->SetActorLocationAndRotation(FVector(1000,22100,213),FRotator::ZeroRotator,false,nullptr,ETeleportType::TeleportPhysics);
+				Car->GetMesh()->SetPhysicsLinearVelocity(FVector::ZeroVector);
+				break;
+			case 135:
+				Valid &= Count(TEXT("NS_Silt"))>0;
+				FX->Intensity=0;
+				FX->Bursts.Reset();
+				break;
+			case 138:
+				Valid &= FX->Bursts.IsEmpty() && FX->TrackCount()==0;
+				UE_LOG(LogTemp,Display,TEXT("AshDrive result: %s"),Valid ? TEXT("PASS"):TEXT("FAIL"));
+				UKismetSystemLibrary::QuitGame(World,PC,EQuitPreference::Quit,false);
+				break;
+			}
+			if (Frame>=53 && Frame<=57) Lens({-108,675,222},61);
+			if (Frame==59) PC->SetViewTarget(Car);
+			if (Frame==66) Lens({-800,510,338},54);
+			if (Frame==69) Shot(TEXT("AshTracks"));
+			if (Frame>=51 && Frame<=57)
+				Shot(*FString::Printf(TEXT("AshSlide%d"),Frame));
+			++Frame;
+			return;
+		}
+
 		// Optional closed-loop driving check. Follow the road centre using normal Chaos inputs.
-		if (Frame >= 15 && SUV && FParse::Param(FCommandLine::Get(),TEXT("GornRing")))
+		if (Frame >= 15 && Car && FParse::Param(FCommandLine::Get(),TEXT("GornRing")))
 		{
 			// Start at the east junction, follow the perimeter clockwise and revisit that junction.
 			static const FVector2D Corners[] = {{190,-100},{190,190},{-190,190},{-190,-190},{190,-190},{190,-100}};
-			const FVector2D Here = FVector2D(SUV->GetActorLocation()) / 100.;
+			const FVector2D Here = FVector2D(Car->GetActorLocation()) / 100.;
 			const FVector2D To = Corners[MaxGear]-Here;
 			const double Distance = To.Size();
 			if (Distance < 9.)
@@ -141,13 +272,13 @@ void TestDistrict(UWorld* World)
 			const FVector2D Along = (Corners[MaxGear]-(MaxGear ? Corners[MaxGear-1] : FVector2D(-116,-100))).GetSafeNormal();
 			const FVector2D Remaining = Corners[MaxGear]-Here;
 			const FVector2D Aim = Remaining-Along*FMath::Max(0.,FVector2D::DotProduct(Remaining,Along)-13.);
-			const double Error = FMath::FindDeltaAngleDegrees(SUV->GetActorRotation().Yaw,
+			const double Error = FMath::FindDeltaAngleDegrees(Car->GetActorRotation().Yaw,
 				FMath::RadiansToDegrees(FMath::Atan2(Aim.Y,Aim.X)));
-			const double Speed = SUV->GetVelocity().Size()/100.;
+			const double Speed = Car->GetVelocity().Size()/100.;
 			const double Target = FMath::Abs(Error)>12 ? 4.5 : FMath::Clamp((Distance-12.)*.32,4.5,11.);
-			SUV->DoSteering(FMath::Clamp(Error/38.,-1.,1.));
-			if (Speed>Target+1) SUV->DoBrake(.21f);
-			else SUV->DoThrottle(FMath::Clamp((Target-Speed)*.28+.17,0.,.85));
+			Car->DoSteering(FMath::Clamp(Error/38.,-1.,1.));
+			if (Speed>Target+1) Car->DoBrake(.21f);
+			else Car->DoThrottle(FMath::Clamp((Target-Speed)*.28+.17,0.,.85));
 			if (++Frame%40==0) UE_LOG(LogTemp,Display,TEXT("Ring progress %s speed=%.1f"),*Here.ToString(),Speed);
 			if (Frame>1100 || FMath::Max(FMath::Abs(Here.X),FMath::Abs(Here.Y))>195)
 			{
@@ -161,14 +292,14 @@ void TestDistrict(UWorld* World)
 		case 0: Valid &= PC->GetPawn()->IsA<AAscentCharacter>(); Shot(TEXT("01_Court")); PC->ConsoleCommand(TEXT("Input.+key W 1")); break;
 		case 5: PC->ConsoleCommand(TEXT("Input.-key W")); break;
 		case 7: PC->ConsoleCommand(TEXT("Input.+key E 1")); break;
-		case 8: PC->ConsoleCommand(TEXT("Input.-key E")); Valid &= SUV && InspectRoads(World,SUV); break;
+		case 8: PC->ConsoleCommand(TEXT("Input.-key E")); Valid &= Car && InspectRoads(World,Car); break;
 		case 9: PC->ConsoleCommand(TEXT("Input.+key I 1")); break;
 		case 10: PC->ConsoleCommand(TEXT("Input.-key I")); break;
 		case 15: Shot(TEXT("02_Driver")); PC->ConsoleCommand(TEXT("Input.+key W 1")); break;
 		case 49:
 			PC->ConsoleCommand(TEXT("Input.-key W"));
 			PC->ConsoleCommand(TEXT("Input.+key SpaceBar 1"));
-			Valid &= SUV && SUV->GetActorLocation().X > 0 && MaxGear >= 2;
+			Valid &= Car && Car->GetActorLocation().X > 0 && MaxGear >= 2;
 			break;
 		case 51: PC->ConsoleCommand(TEXT("Input.+key C 1")); break;
 		case 52: PC->ConsoleCommand(TEXT("Input.-key C")); break;
@@ -195,13 +326,13 @@ void TestDistrict(UWorld* World)
 			UKismetSystemLibrary::QuitGame(World,PC,EQuitPreference::Quit,false);
 			break;
 		}
-		if (SUV && Frame>=15 && Frame<=49)
+		if (Car && Frame>=15 && Frame<=49)
 		{
-			auto* Drive = SUV->GetChaosVehicleMovement().Get();
+			auto* Drive = Car->GetChaosVehicleMovement().Get();
 			MaxGear = FMath::Max(MaxGear,Drive->GetCurrentGear());
-			auto* Pull = FindObjectFast<UAudioComponent>(SUV,TEXT("Pull"));
+			auto* Pull = FindObjectFast<UAudioComponent>(Car,TEXT("Pull"));
 			UE_LOG(LogTemp,Display,TEXT("GornDrive X=%.1fm gear=%d rpm=%.0f pitch=%.2f gain=%.2f"),
-				SUV->GetActorLocation().X/100,Drive->GetCurrentGear(),SUV->GetEngineRPM(),
+				Car->GetActorLocation().X/100,Drive->GetCurrentGear(),Car->GetEngineRPM(),
 				Pull ? Pull->PitchMultiplier : 0.f,Pull ? Pull->VolumeMultiplier : 0.f);
 		}
 		++Frame;
