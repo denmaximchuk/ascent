@@ -28,10 +28,11 @@ def make(name, tint, texture=None, size=300, rough=.78, metal=0, glow=0, floor=F
     key = "M_"+name
     if lib.does_asset_exist(folder+"/"+key):
         m = lib.load_asset(folder+"/"+key)
-        m.set_editor_property("used_with_instanced_static_meshes",True)
-        assert lib.save_loaded_asset(m,False)
-        return
-    m = tools.create_asset(key,folder,u.Material,u.MaterialFactoryNew())
+        if name not in ("Wet","Puddle","Warm","Brick","Panel","Concrete","PanelGrey"):
+            return
+        mel.delete_all_material_expressions(m)
+    else:
+        m = tools.create_asset(key,folder,u.Material,u.MaterialFactoryNew())
     m.set_editor_property("used_with_instanced_static_meshes",True)
 
     def node(kind, **kwargs):
@@ -64,6 +65,10 @@ def make(name, tint, texture=None, size=300, rough=.78, metal=0, glow=0, floor=F
             uv = axis(True,True) if floor else pair("AppendVector",pair("Add",axis(True),axis(g=True)),axis(b=True))
             link(pair("Divide",uv,node("Constant",r=float(size))),img,"UVs")
         base = pair("Multiply",img,base)
+        if name in ("Brick","Concrete","Panel","PanelGrey"):
+            grime = node("TextureSample",texture=lib.load_asset(folder+"/T_Concrete"))
+            link(pair("Divide",uv,node("Constant2Vector",r=135.,g=1480.)),grime,"UVs")
+            base=pair("Multiply",base,pair("Add",grime,node("Constant",r=.66)))
     if name=="Overcast":
         m.set_editor_property("two_sided",True)
         m.set_editor_property("shading_model",u.MaterialShadingModel.MSM_UNLIT)
@@ -83,8 +88,11 @@ def make(name, tint, texture=None, size=300, rough=.78, metal=0, glow=0, floor=F
 white = (1,1,1)
 make("Overcast",(3,3,3),"Sky")
 make("Asphalt",white,"Road",410,.64,floor=True)
-make("Wet",( .74,.77,.8),"Road",570,.31,floor=True)
-make("Puddle",(.041,.052,.061),rough=.09,metal=.38)
+make("Wet",( .89,.92,.94),"Road",570,.56,floor=True)
+make("Puddle",(.041,.052,.061),rough=.2,metal=.19)
+make("Dry",(1.54,1.42,1.3),"Road",430,.85,floor=True)
+make("Tar",(.57,.56,.58),"Road",265,.69,floor=True)
+make("Birch",(1.9,1.8,1.6),"Concrete",46)
 make("Soil",white,"Soil",330,floor=True)
 make("Grass",(.61,.8,.42),"Soil",195,floor=True)
 make("Walk",white,"Concrete",275,floor=True)
@@ -99,7 +107,7 @@ for name,tint in dict(Sage=white,Blue=(.55,.8,1.3),Oxide=(1.68,.56,.45),Tin=(1.3
     make(name,tint,"Gate",230,.57,.27)
 make("Window",(.05,.085,.12),rough=.21,metal=.42)
 make("Glass",(.11,.155,.17),rough=.17,metal=.55)
-make("Warm",(1,.52,.18),glow=1.65)
+make("Warm",(1,.52,.18),glow=.62)
 make("Lamp",(1,.62,.26),glow=7)
 make("Steel",(.085,.091,.092),rough=.46,metal=.46)
 for name,tint in dict(Charcoal=(.028,.03,.032),Cream=(.62,.572,.463),Amber=(.78,.32,.034),
@@ -107,3 +115,24 @@ for name,tint in dict(Charcoal=(.028,.03,.032),Cream=(.62,.572,.463),Amber=(.78,
                       Wood=(.17,.085,.044),Leaf=(.125,.105,.038),Pale=(.34,.32,.26)).items():
     make(name,tint)
 u.log("GORN materials complete")
+
+u.SystemLibrary.execute_console_command(None,"Interchange.FeatureFlags.Import.FBX 0")
+for file in sorted((src.parent/"GornKit").glob("*.fbx")):
+    where="/Game/Gorn/Kit"
+    if lib.does_asset_exist(where+"/"+file.stem):
+        continue
+    task=u.AssetImportTask()
+    task.filename=str(file)
+    task.destination_path=where
+    task.automated=task.save=True
+    ui=u.FbxImportUI()
+    ui.automated_import_should_detect_type=False
+    ui.mesh_type_to_import=u.FBXImportType.FBXIT_STATIC_MESH
+    ui.import_as_skeletal=ui.import_materials=ui.import_textures=False
+    ui.static_mesh_import_data.generate_lightmap_u_vs=False
+    ui.static_mesh_import_data.auto_generate_collision=False
+    task.options=ui
+    tools.import_asset_tasks([task])
+    mesh=lib.load_asset(where+"/"+file.stem)
+    assert mesh
+    u.log("Kit %s %s"%(file.stem,mesh.get_bounding_box()))

@@ -5,11 +5,15 @@ from random import Random
 
 rng = Random(107)
 groups = defaultdict(list)
-labels = []
+plant = Random(31)
 zone = "Roads"
 
 
 def box(x,y,z,w,d,h,m,solid=False,yaw=0,shape="Cube",pitch=0,roll=0):
+    if m=="Leaf" and shape=="Sphere":
+        z,w,d,h,yaw,shape,m=0,w*.7,d*.72,h*.85,plant.randrange(360),"Tree5","Wood"
+    if m=="Puddle":
+        shape,h,z="Pool",1,.013
     groups[zone,m,shape,solid].append((x,y,z,w,d,h,yaw,pitch,roll))
 
 
@@ -44,7 +48,9 @@ def street(fixed, vertical, nodes, width, left, right, stripe=True):
         return (fixed+offset,t) if vertical else (t,fixed+offset)
     angle = 90 if vertical else 0
     for start,end in zip(nodes,nodes[1:]):
-        lo,hi = start+10,end-10
+        if not stripe:
+            width = 4.4 if start<0 and fixed<0 else 5.8
+        lo,hi = start+9,end-9
         for sign,cuts in [(-1,left),(1,right)]:
             cursor = lo
             for centre,gap in sorted(cuts)+[(hi,0)]:
@@ -53,10 +59,12 @@ def street(fixed, vertical, nodes, width, left, right, stripe=True):
                 edge = centre-gap/2
                 if edge>cursor:
                     mid = (cursor+edge)/2
-                    for shift,w,h,surf in [(1.37,2.38,.118,"Walk"),(.09,.18,.15,"Concrete")]:
+                    for shift,w,h,surf in [(1.05,1.74,.118,"Walk"),(.09,.18,.15,"Concrete")]:
                         box(*xy(mid,sign*(width/2+shift)),h/2,edge-cursor,w,h,surf,True,angle)
                     if stripe:
                         flat(*xy(mid,sign*(width/2-.28)),edge-cursor,.075,"Pale",.011,angle)
+                if gap:
+                    box(*xy(centre,sign*(width/2+.1)),.012,gap,.2,.024,"Concrete",False,angle)
                 cursor = centre+gap/2
         if stripe:
             for t in range(lo+2,hi,7):
@@ -64,8 +72,9 @@ def street(fixed, vertical, nodes, width, left, right, stripe=True):
         for t in range(lo+6,hi-2,14):
             s = rng.choice([-1,1])
             x,y = xy(t,s*rng.uniform(.8,2.55))
-            flat(x,y,rng.uniform(1,3),rng.uniform(.5,1.35),"Asphalt",.007,angle+rng.uniform(-6,6))
+            flat(x,y,rng.uniform(1,3),rng.uniform(.5,1.35),"Tar",.007,angle+rng.uniform(-6,6))
             box(*xy(t+3,s*(width/2-.51)),.008,rng.uniform(1.3,4),rng.uniform(.25,.68),.009,"Puddle",yaw=angle,shape="Cylinder")
+            flat(*xy(t,s*(width/2-.13)),plant.uniform(3,8),plant.uniform(.07,.19),"Soil",.016,angle+plant.uniform(-1,1))
             for j in range(4):
                 a,b = xy(t-2+j*.24,s*.45+j*.24)
                 flat(a,b,.41,.026,"Charcoal",.017,angle+rng.randint(19,68))
@@ -109,26 +118,25 @@ for sign in (-1,1):
 
 
 def number(x,y,z,text,size=.4,face=1):
-    labels.append((str(text),x,y,z-size*.5,90*face,size))
+    text = " ".join(str(text).split())
+    z -= size*.5
+    width = size*(.68*len(text)+.27)
+    box(x,y,z,width,.045,size*.98,"Teal" if size>.5 else "Charcoal")
+    for side in (-1,1):
+        box(x+side*(width/2-.045),y+face*.028,z,.033,.024,.038,"Tin")
+    for i,c in enumerate(text):
+        if c!=" ":
+            box(x+face*(i-(len(text)-1)/2)*size*.655,y+face*.035,z,size,1,size,
+                "Cream",shape="Glyph"+str(ord(c)),yaw=0 if face>0 else 180)
 
 
 def tree(x,y,h):
-    pole(x,y,0,h*.53,.24,"Wood",True)
-    for k in range(7):
-        a=k*2.4
-        ex,ey=x+h*.2*cos(a),y+h*.2*sin(a)
-        z=h*(.55+.05*k)
-        beam(x,y,z*.61,ex,ey,z,.13,"Wood")
-        for j in [-1,1]:
-            beam(ex,ey,z,ex+.81*cos(a+j),ey+.81*sin(a+j),z+h*.16,.059,"Wood")
-        if rng.random()<.54:
-            tint = rng.choice(["Leaf","Ochre"])
-            for j in range(4):
-                box(ex+.58*cos(j*2.7),ey+.59*sin(j*2.7),z+.21*j,h*.14,h*.11,h*.076,tint,
-                    yaw=57*j,shape="Sphere",pitch=17*j)
-        for j in [-1,1]:
-            tx,ty=ex+.81*cos(a+j),ey+.81*sin(a+j)
-            beam(tx,ty,z+h*.16,tx+.54*cos(a),ty+.54*sin(a),z+h*.27,.035,"Wood")
+    i=plant.choice([0,1,2,2,3,4])
+    scale=plant.uniform(.72,1.07)*h/7
+    box(x,y,0,scale,scale,scale,"Birch" if i==0 else "Wood",yaw=plant.randrange(360),shape="Tree"+str(i))
+    pole(x,y,0,1.84,.13*scale,"Wood",True)
+    for k in range(4):
+        box(x+plant.uniform(-1,1),y+plant.uniform(-1,1),.09,1,1,plant.uniform(.65,1.32),"Ochre",shape="Reeds",yaw=plant.randrange(360))
 
 
 def bench(x,y):
@@ -151,9 +159,9 @@ def home(x,y,floors,face,surface,index):
         box(x+a,y,h+1.93,3,4,.19,"Steel")
         pole(x+a,y,h+2,1.1,.33)
         door = y+face*6.66
-        box(x+a,door,1.3,2.2,.36,2.6,"Sage",True)
+        box(x+a,door,1.3,2.2,.36,2.6,plant.choice(["Sage","Oxide","Blue"]),True)
         box(x+a,door+face*.22,1.76,1.35,.055,.7,"Window")
-        box(x+a,door+face*.65,2.86,3.8,2.35,.3,"Concrete")
+        box(x+a,door+face*.65,2.86,plant.uniform(3.2,4.6),2.35,.3,"Concrete")
         box(x+a,door+face*.6,2.67,.61,.18,.09,"Lamp")
         box(x+a,door+face*.85,.14,3,2.1,.28,"Walk",True)
         flat(x+a,door+face*6,2.6,11,"Walk",.122)
@@ -170,7 +178,7 @@ def home(x,y,floors,face,surface,index):
                 z=2.14+k*3-(.56 if landing else 0)
                 yy=y+side*6.59
                 tint = rng.choice(["Window","Window","Window","Glass","Glass","Warm"])
-                box(xx,yy,z,1.84,.17,1.66,"Steel" if landing else "Cream")
+                box(xx,yy,z,1.84,.17,1.66,"Steel" if landing else plant.choice(["Cream","Pale","Cream"]))
                 box(xx,yy+side*.1,z,1.67,.055,1.5,tint)
                 box(xx+.29,yy+side*.14,z,.07,.06,1.57,"Cream")
                 box(xx,yy+side*.16,z-.83,1.99,.29,.09,"Concrete")
@@ -195,7 +203,7 @@ for side,y in [(1,-142),(-1,-51)]:
         box(x,y,.043,50,45,.086,"Grass")
         flat(x,y+side*16,50,2,"Walk",.125)
         for k in range(6):
-            tree(x-20+k*7.7,y+side*rng.uniform(17.6,21),rng.uniform(5.3,9))
+            tree(x-20+k*7.7+plant.uniform(-1.6,1.6),y+side*rng.uniform(17.6,21),rng.uniform(5.3,9))
         for t in range(11):
             box(x+rng.uniform(-22,22),y+side*11,.38,1.4,1.2,.95,"Leaf",shape="Sphere")
         for a in [-9,9]:
@@ -207,8 +215,8 @@ for side,y in [(1,-142),(-1,-51)]:
 
 for x in [-159,-94,-35]:
     for j in range(12):
-        flat(x-16+j*2.84,-110,.09,5.7,"Pale",.018)
-    flat(x,-113,36,.12,"Pale",.019)
+        flat(x-16+j*2.84,-110,.09,5.7,"Pale",.129)
+    flat(x,-113,36,.12,"Pale",.13)
 for x in [-159,-91,-35]:
     box(x,-84,.043,39,15,.086,"Grass")
     for k in range(3):
@@ -252,7 +260,7 @@ def factory(x,y,w,d,h,side,title):
         box(a-2.7,front+side*.24,h/2,.72,.56,h+.3,"DarkBrick")
         if j%5==1:
             box(a,front+side*.24,2.52,4.85,.56,5.04,"Steel",True)
-            box(a,front+side*.56,2.42,4.57,.14,4.8,"Sage")
+            box(a,front+side*.56,2.42,4.57,.14,4.8,plant.choice(["Sage","Oxide","Blue"]))
             box(a,front+side*.65,2.42,.09,.07,4.8,"Steel")
             box(a,front+side*.56,5.2,5.4,1.45,.17,"Rust")
             box(a,front+side*.87,5.04,1.1,.24,.14,"Lamp")
@@ -462,8 +470,8 @@ for s in [-1,1]:
                 box(x,y,z,46.11,36.11,1.4,"Window")
     for t in range(-177,179,16):
         if abs(t)>12:
-            tree(t,s*rng.uniform(200,218),rng.uniform(6,11))
-            tree(s*rng.uniform(200,215),t,rng.uniform(6,11))
+            tree(t+plant.uniform(-5,5),s*rng.uniform(200,218),rng.uniform(6,11))
+            tree(s*rng.uniform(200,215),t+plant.uniform(-5,5),rng.uniform(6,11))
 
 
 # Raised verges, short fences and cable runs keep the street edges legible.
@@ -507,3 +515,172 @@ for i in range(31):
     y=rng.choice([-105,-95])+rng.uniform(-1,1)
     for k in range(10):
         flat(x+rng.uniform(-.57,.57),y+rng.uniform(-.28,.28),.125,.071,"Ochre",.139,rng.randint(0,180))
+
+zone="Infill"
+
+
+def railing(x,y,length):
+    for k in range(length+1):
+        pole(x+k,y,0,.98,.054,"Steel")
+    for h in (.28,.91):
+        box(x+length/2,y,h,length,.066,.075,"Steel")
+
+
+def utility(x,y,m="Concrete"):
+    box(x,y,1.66,5.4,4.2,3.32,m,True)
+    box(x,y,3.37,5.71,4.51,.19,"Steel")
+    box(x,y-2.16,1.31,2.1,.19,2.6,"Sage")
+    for k in range(7):
+        box(x+1.79,y-2.15,1.77+k*.11,1.18,.13,.054,"Charcoal")
+    number(x,y-2.3,1.9,"380 V",.29,-1)
+
+
+def terrace(x,y,n,floors,face,shop="",turn=0):
+    # Transform the complete local module, including the lettering.
+    before={key:len(items) for key,items in groups.items()}
+    w=n*3.4
+    h=floors*3.35+.64
+    box(0,0,h/2,w,11,h,"Brick",True)
+    box(0,0,.45,w+.22,11.22,.91,"Concrete")
+    box(0,0,h,w+.6,11.6,.38,"Steel")
+    for s in (-1,1):
+        box(0,s*2.88,h+.84,w+.53,6.12,.25,"Rust",roll=s*15)
+        for k in range(n):
+            a=3.4*(k-(n-1)/2)
+            for i in range(floors):
+                z=2+i*3.35
+                if k==1 and i==0:
+                    box(a,5.67*s,1.52,1.65,.35,3.04,"Teal",True)
+                    box(a,5.87*s,1.95,1.28,.09,1.4,"Window")
+                    box(a,6.23*s,.13,2.12,1.4,.26,"Walk",True)
+                    continue
+                span=2.95 if shop and i==0 else 1.55
+                box(a,5.56*s,z,span+.18,.24,2.21,"Pale")
+                box(a,5.71*s,z,span,.1,1.99,plant.choice(["Window","Glass","Window","Warm"]))
+                box(a,5.78*s,z,.087,.09,2,"Wood")
+                box(a,5.78*s,z+.48,span,.09,.09,"Wood")
+                box(a,5.73*s,z-1.11,span+.32,.37,.11,"Concrete")
+            if k%3==0:
+                box(a,1,h+1.22,.94,.87,2.95,"DarkBrick")
+                box(a,1,h+2.72,1.15,1.04,.15,"Concrete")
+        for a in [-w/2+.24,w/2-.24]:
+            pole(a,s*5.77,0,h,.18,"Rust")
+    if shop:
+        box(0,face*5.78,3.62,w,.53,.98,"Teal")
+        number(0,face*6.08,4.04,shop,.85,face)
+        box(0,face*6.28,3.09,w,1.63,.18,"Oxide",roll=face*9)
+    for key,items in groups.items():
+        for i in range(before.get(key,0),len(items)):
+            a,b,z,w,d,h,yaw,p,r=items[i]
+            angle=radians(turn)
+            items[i]=(x+a*cos(angle)-b*sin(angle),y+a*sin(angle)+b*cos(angle),z,w,d,h,yaw+turn,p,r)
+
+
+terrace(-153,-174,9,3,-1,"MARKET")
+terrace(-94,-175,11,2,-1)
+terrace(-37,-173,8,3,-1,"BAKERY",-6)
+terrace(-149,-21,10,2,1,"GORN   POST")
+terrace(-94,-22,8,3,1)
+terrace(-40,-22,8,2,1,"CAFE",5)
+utility(-120,-24)
+utility(-75,-171,"Brick")
+utility(-173,-70)
+utility(168,14)
+for x,y in [(-64,-91),(-16,115)]:
+    box(x,y,1.49,4.25,3,2.98,"Tin",True)
+    box(x,y-1.54,1.66,3.95,.16,1.44,"Window")
+    box(x,y,3.02,4.6,3.86,.31,"Teal")
+    number(x,y-1.72,2.92,"PRESS",.43,-1)
+    box(x,y-1.83,.92,4,.79,.11,"Wood")
+for x,y in [(57,-116),(130,-116),(34,-82)]:
+    box(x,y,1.83,6.7,5.6,3.66,"Brick",True)
+    box(x,y,3.74,7.36,6.12,.22,"Steel")
+    for s in (-1,1):
+        box(x,y+s*2.87,2.13,5.54,.21,1.36,"Glass")
+        for dx in [-2,0,2]:
+            box(x+dx,y+s*3,2.13,.13,.12,1.45,"Cream")
+    number(x,y+3.01,3.46,"GATE",.38)
+    for j in range(4):
+        pole(x-4-j, y,0,1.19,.18,"Amber",True)
+for x in [31,83,147]:
+    box(x,-19,2.87,21,9,5.74,"DarkBrick",True)
+    box(x,-19,5.84,22,10,.26,"Steel")
+    for j in (-6,0,6):
+        box(x+j,-14.41,2.27,5,.23,4.55,"Tin")
+    number(x,-14.16,5.51,"DEPOT",.59)
+for x in [25,75,117,166]:
+    for j in range(3):
+        for k in range(4):
+            box(x+1.54*j,-86+k*.34,.59,1.34,.19,1.18,"Wood",True)
+        box(x+1.54*j,-85.5,1.23,1.42,1.34,.16,"Pale")
+    box(x,-89,1.04,1.38,.84,2.08,"Sage",True)
+    number(x,-89.49,1.66,"380 V",.28,-1)
+for x in [-154,-94,-36]:
+    for y,s in [(-142,1),(-51,-1)]:
+        for a in (-15,0,15):
+            for j in (0,1):
+                box(x+a,y+s*(9+j*.39),.11-j*.045,3.05,.43,.22-j*.09,"Concrete",True)
+            for j in range(6):
+                box(x+a+2,y+s*6.69,.32+j*.072,.84,.09,.043,"Steel")
+            box(x+a-2.55,y+s*6.71,3.34,.44,.28,.59,"Tin")
+            for j in range(3):
+                beam(x+a-2.55,y+s*6.72,3.54+j*.07,x+a+4,y+s*6.72,3.81+j*.07,.029,"Charcoal")
+        for a in (-12,3,18):
+            for k in (1,3):
+                box(x+a,y+s*7.79,k*3+1.08,1.84,.41,.42,"Oxide")
+        box(x+21,y+10*s,1.58,3.4,5.9,3.16,"DarkBrick",True)
+        box(x+21,y+10*s,3.24,3.76,6.33,.16,"Steel")
+    for sign in (-1,1):
+        railing(x-13,-100+sign*16,10)
+    for j in range(6):
+        box(x-12+4*j,-118,.19,3.86,.44,.38,"Concrete",True)
+    box(x,-110,.061,36,6,.122,"Dry",True)
+    box(x,-106,.015,36,2.01,.094,"Dry",True,roll=3.49)
+    box(x,-114,.137,36,2.1,.274,"Walk",True)
+    for j in range(7):
+        pole(x-15+5*j,-113,0,.79,.13,"Steel",True)
+for x,y in [(-63,-7),(103,7),(15,93)]:
+    box(x,y,1.34,6,.22,2.68,"Sage",True)
+    for dx in [-2.9,2.9]:
+        pole(x+dx,y-1.2,0,2.69,.13,"Steel",True)
+    box(x,y-.78,2.71,6.44,2.2,.18,"Tin")
+    bench(x,y-.89)
+    pole(x+4,y,0,3.12,.082)
+    number(x+4,y-.1,3.14,"BUS",.44,-1)
+for j in range(7):
+    for y in [-39,-37.9]:
+        pole(-94+j*.55,y,0,.74,.056)
+    box(-94+j*.55,-38.45,.74,.06,1.17,.06,"Steel")
+for x in [-154,-94,-36,43,143]:
+    for y in [-100,0,100]:
+        pole(x,y+1.47,.007,.015,.71,"Steel")
+        for j in range(5):
+            flat(x-.18+j*.09,y+1.47,.029,.46,"Charcoal",.026)
+for x in (-100,100):
+    for y in (-186,186):
+        pole(x+9,y,0,2.25,.092)
+        number(x+9,y-.12,2.7,"40",.48,-1)
+
+# Separate the service lanes from the private garage aprons.
+for y in (37,85,115,157):
+    for x,w in [(-144,62),(-54,65)]:
+        for sign in (-1,1):
+            flat(x,y+sign*5,w,4,"Dry",.005)
+            for j in range(13):
+                flat(x-w*.46+j*4.8,y+sign*3.1,4.73,.11,"Soil",.016,plant.uniform(-1,1))
+        flat(x,y,w,5.97,"Asphalt",.003)
+for y in (22,54,73,126,142,173):
+    for x in (-109,-91):
+        box(x,y,.19,3.3,9,.38,"Concrete",True)
+        tree(x,y,5)
+for y in (62,136):
+    flat(-100,y,6,40,"Dry",.004)
+for x in [-154,-94,-36]:
+    for s in (-1,1):
+        box(x,-100+20*s,.09,35,3.6,.18,"Grass",True)
+        for j in range(21):
+            box(x+plant.uniform(-16,16),-100+s*plant.uniform(19,21),.18,1,1,1,"Ochre",shape="Reeds",yaw=j*52)
+for x in (-124,-65):
+    flat(x,-143,4.22,55,"Asphalt",.012)
+    for j in [-1,1]:
+        flat(x+2.28*j,-143,.34,54,"Soil",.016)

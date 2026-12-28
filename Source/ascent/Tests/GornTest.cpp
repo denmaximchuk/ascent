@@ -23,7 +23,7 @@ bool InspectRoads(UWorld* World, AActor* Car)
 	auto Lane = [&](double X, double Y, double A, double B)
 	{
 		// Sweep a 2.5 m wide clearance corridor and sample support every four metres.
-		const FVector Start(X*100,Y*100,110), End(A*100,B*100,110);
+		const FVector Start(X*100,Y*100,110+.6*(Y+100)), End(A*100,B*100,110+.6*(B+100));
 		FHitResult Hit;
 		if (World->SweepSingleByChannel(Hit, Start, End, FQuat::Identity, ECC_Pawn,
 			FCollisionShape::MakeBox(FVector(125,125,99)), Query))
@@ -36,7 +36,7 @@ bool InspectRoads(UWorld* World, AActor* Car)
 		{
 			const FVector P = FMath::Lerp(Start,End,double(I)/N);
 			Valid &= World->LineTraceSingleByChannel(Hit,P,P-FVector(0,0,130),ECC_Pawn,Query)
-				&& FMath::Abs(Hit.ImpactPoint.Z)<3;
+				&& FMath::Abs(Hit.ImpactPoint.Z-(P.Z-110))<3;
 			++Count;
 		}
 	};
@@ -52,6 +52,9 @@ bool InspectRoads(UWorld* World, AActor* Car)
 	Lane(-190,100,190,100);
 	Lane(-100,0,-100,190);
 	Lane(-100,37,-31,37);
+	Lane(-47,37,-47,30);
+	Lane(-124,-108,-124,-167);
+	Lane(-65,-108,-65,-165);
 	Lane(95.5,68,95.5,133);
 	Lane(100,-100,100,-118);
 	for (double SX : {-1.,1.})
@@ -65,7 +68,8 @@ bool InspectRoads(UWorld* World, AActor* Car)
 			}
 		}
 	}
-	for (FVector P : {FVector(-94,-142,2), FVector(66,-141,2), FVector(-160,22,2), FVector(100,148,2)})
+	for (FVector P : {FVector(-94,-142,2), FVector(66,-141,2), FVector(-160,22,2), FVector(100,148,2),
+		FVector(-149,-21,2),FVector(57,-116,1),FVector(-94,-175,1)})
 	{
 		P *= 100;
 		Valid &= World->LineTraceTestByChannel(P+FVector(0,0,3000),P,ECC_Pawn,Query);
@@ -79,6 +83,25 @@ void TestDistrict(UWorld* World)
 	if (!World || !FApp::IsBenchmarking() || World->WorldType != EWorldType::Game ||
 		!World->GetMapName().Contains(TEXT("L_Gorn_District01"))) return;
 	if (FApp::CanEverRender()) IFileManager::Get().MakeDirectory(*(FPaths::ProjectSavedDir()/TEXT("Gorn")),true);
+	FTimerHandle SampleTimer;
+	World->GetTimerManager().SetTimer(SampleTimer, [Last=0., Times=TArray<double>(), Index=0]() mutable
+	{
+		const double Now = FPlatformTime::Seconds();
+		// 30 Hz fixed simulation. Measure actual wall time between ticks after the driver capture.
+		if (++Index >= 186 && Index < 426) Times.Add((Now-Last)*1000.);
+		Last = Now;
+		if (Index==426)
+		{
+			Times.Sort();
+			double Sum=0, Slow=0;
+			for (int32 I=0; I<Times.Num(); ++I)
+			{
+				Sum+=Times[I];
+				if (I>=Times.Num()-3) Slow+=Times[I];
+			}
+			UE_LOG(LogTemp,Display,TEXT("GornPerf ms=%.2f fps=%.2f slow=%.2f"),Sum/240,240000/Sum,3000/Slow);
+		}
+	},1.f/30.f,true);
 	FTimerHandle Timer;
 	World->GetTimerManager().SetTimer(Timer, [World, Frame=0, MaxGear=0, Valid=true, Cam=TWeakObjectPtr<ACameraActor>()]() mutable
 	{
@@ -94,9 +117,45 @@ void TestDistrict(UWorld* World)
 		{
 			if (!Cam.IsValid()) Cam = World->SpawnActor<ACameraActor>();
 			Cam->GetCameraComponent()->SetFieldOfView(79);
-			Cam->SetActorLocationAndRotation(FVector(X,Y,Z)*100,FRotator(Pitch,Yaw,0));
+			Cam->SetActorLocationAndRotation(FVector(X,Y,Z+.006*(Y+100))*100,FRotator(Pitch,Yaw,0));
 			PC->SetViewTarget(Cam.Get());
 		};
+		// Optional closed-loop driving check. Follow the road centre using normal Chaos inputs.
+		if (Frame >= 15 && SUV && FParse::Param(FCommandLine::Get(),TEXT("GornRing")))
+		{
+			// Start at the east junction, follow the perimeter clockwise and revisit that junction.
+			static const FVector2D Corners[] = {{190,-100},{190,190},{-190,190},{-190,-190},{190,-190},{190,-100}};
+			const FVector2D Here = FVector2D(SUV->GetActorLocation()) / 100.;
+			const FVector2D To = Corners[MaxGear]-Here;
+			const double Distance = To.Size();
+			if (Distance < 9.)
+			{
+				UE_LOG(LogTemp,Display,TEXT("Ring junction %d %s"),MaxGear,*Here.ToString());
+				if (++MaxGear == UE_ARRAY_COUNT(Corners))
+				{
+					UE_LOG(LogTemp,Display,TEXT("GornRing result: %s"),Valid ? TEXT("PASS"):TEXT("FAIL"));
+					UKismetSystemLibrary::QuitGame(World,PC,EQuitPreference::Quit,false);
+					return;
+				}
+			}
+			const FVector2D Along = (Corners[MaxGear]-(MaxGear ? Corners[MaxGear-1] : FVector2D(-116,-100))).GetSafeNormal();
+			const FVector2D Remaining = Corners[MaxGear]-Here;
+			const FVector2D Aim = Remaining-Along*FMath::Max(0.,FVector2D::DotProduct(Remaining,Along)-13.);
+			const double Error = FMath::FindDeltaAngleDegrees(SUV->GetActorRotation().Yaw,
+				FMath::RadiansToDegrees(FMath::Atan2(Aim.Y,Aim.X)));
+			const double Speed = SUV->GetVelocity().Size()/100.;
+			const double Target = FMath::Abs(Error)>12 ? 4.5 : FMath::Clamp((Distance-12.)*.32,4.5,11.);
+			SUV->DoSteering(FMath::Clamp(Error/38.,-1.,1.));
+			if (Speed>Target+1) SUV->DoBrake(.21f);
+			else SUV->DoThrottle(FMath::Clamp((Target-Speed)*.28+.17,0.,.85));
+			if (++Frame%40==0) UE_LOG(LogTemp,Display,TEXT("Ring progress %s speed=%.1f"),*Here.ToString(),Speed);
+			if (Frame>1100 || FMath::Max(FMath::Abs(Here.X),FMath::Abs(Here.Y))>195)
+			{
+				UE_LOG(LogTemp,Error,TEXT("GornRing failed %s"),*Here.ToString());
+				UKismetSystemLibrary::QuitGame(World,PC,EQuitPreference::Quit,false);
+			}
+			return;
+		}
 		switch (Frame)
 		{
 		case 0: Valid &= PC->GetPawn()->IsA<AAscentCharacter>(); Shot(TEXT("01_Court")); PC->ConsoleCommand(TEXT("Input.+key W 1")); break;
@@ -119,7 +178,15 @@ void TestDistrict(UWorld* World)
 		case 92: Shot(TEXT("05_Fuel")); break;
 		case 93: View(-35,0,563,0,-86); break;
 		case 101: Shot(TEXT("06_District")); break;
-		case 104:
+		case 102: View(-124,-108,1.7,-90,3); break;
+		case 109: Shot(TEXT("07_Lane")); break;
+		case 110: View(-176,-4,1.8,-25,3); break;
+		case 117: Shot(TEXT("08_Block")); break;
+		case 118: View(-112,-90,1.7,30,12); break;
+		case 125: Shot(TEXT("09_Trees")); break;
+		case 126: View(-47,32,1.72,-90,7); break;
+		case 133: Shot(TEXT("10_Number")); break;
+		case 136:
 			UE_LOG(LogTemp,Display,TEXT("Gorn working set peak %.0f MiB"),FPlatformMemory::GetStats().PeakUsedPhysical/1048576.);
 			UE_LOG(LogTemp,Display,TEXT("GornTest result: %s maxGear=%d"),Valid ? TEXT("PASS"):TEXT("FAIL"),MaxGear);
 			UKismetSystemLibrary::QuitGame(World,PC,EQuitPreference::Quit,false);
