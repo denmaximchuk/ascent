@@ -32,6 +32,8 @@ public:
 	void UpdateGear(int32 NewGear);
 
 protected:
+	virtual int32 NativePaint(const FPaintArgs& Args, const FGeometry& Geometry, const FSlateRect& Cull,
+		FSlateWindowElementList& Elements, int32 Layer, const FWidgetStyle& Style, bool bEnabled) const override;
 
 	/** Implemented in Blueprint to display the new speed */
 	UFUNCTION(BlueprintImplementableEvent, Category="Vehicle")

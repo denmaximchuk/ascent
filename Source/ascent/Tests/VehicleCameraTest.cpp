@@ -7,6 +7,7 @@
 #include "LuxurySUV.h"
 #include "ChaosWheeledVehicleMovementComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/AudioComponent.h"
 #include "Camera/CameraComponent.h"
 #include "Engine/World.h"
 #include "Kismet/KismetSystemLibrary.h"
@@ -28,6 +29,16 @@ constexpr FStep Steps[] = {
 	{EView::Walk, TEXT("-key W")},
 	{EView::Walk, TEXT("+key E 1")},
 	{EView::Driver, TEXT("-key E")},
+	{EView::Driver, TEXT("+key W 1")},
+	{EView::Driver, TEXT("-key W")},
+	{EView::Driver, TEXT("+key S 1")},
+	{EView::Driver, TEXT("-key S")},
+	{EView::Driver, TEXT("+key W 1")},
+	{EView::Driver, TEXT("+key I 1")},
+	{EView::Driver, TEXT("-key I")},
+	{EView::Driver, TEXT("+key I 1")},
+	{EView::Driver, TEXT("-key W")},
+	{EView::Driver, TEXT("-key I")},
 	{EView::Driver, TEXT("+key MouseX 2000")},
 	{EView::Driver, TEXT("-key MouseX")},
 	{EView::Driver, TEXT("+key MouseY 2000")},
@@ -77,18 +88,29 @@ constexpr FStep Steps[] = {
 	{EView::Driver, TEXT("")},
 	{EView::Driver, TEXT("")},
 	{EView::Driver, TEXT("-key D")},
+	{EView::Driver, TEXT("-key S")},
+	{EView::Driver, TEXT("+key I 1")},
+	{EView::Driver, TEXT("-key I")},
+	{EView::Driver, TEXT("+key S 1")},
+	{EView::Driver, TEXT("")},
+	{EView::Driver, TEXT("")},
+	{EView::Driver, TEXT("")},
+	{EView::Driver, TEXT("")},
 	{EView::Driver, TEXT("-key S")}
 };
 
 void StartCameraTest(UWorld* World)
 {
-	if (!World || World->WorldType != EWorldType::Game || !FApp::IsBenchmarking())
+	// Benchmark mode disables the audio device. Audio checks run in a real-time -game process.
+	const bool bCheckAudio = FParse::Param(FCommandLine::Get(), TEXT("CheckVehicleAudio"));
+	if (!World || World->WorldType != EWorldType::Game || (!FApp::IsBenchmarking() && !bCheckAudio))
 	{
 		return;
 	}
 	FTimerHandle Timer;
-	World->GetTimerManager().SetTimer(Timer, [World, Step = 0, ApproachTicks = 0, Forward = FRotator::ZeroRotator,
-		InitialYaw = 0., WheelStart = FQuat::Identity]() mutable
+	World->GetTimerManager().SetTimer(Timer, [World, bCheckAudio, Step = 0, ApproachTicks = 0, Forward = FRotator::ZeroRotator,
+		InitialYaw = 0., WheelStart = FQuat::Identity, CoastSpeed = 0., BrakeSpeed = 0.,
+		Vehicle = TWeakObjectPtr<AascentPawn>()]() mutable
 	{
 		if (Step == 1 && ApproachTicks++ < 3)
 		{
@@ -127,10 +149,43 @@ void StartCameraTest(UWorld* World)
 		const double Speed = Pawn ? Pawn->GetVelocity().Size() : 0.;
 		if (Step == 3) Forward = Rotation;
 		const FRotator Offset = (Rotation - Forward).GetNormalized();
-		if (Step == 5) bOK &= FMath::IsNearlyEqual(Offset.Yaw, 110., 0.1);
-		if (Step == 7) bOK &= FMath::IsNearlyEqual(Offset.Pitch, -60., 0.1);
-		if (Step == 9) bOK &= Rotation.Equals(Forward, 0.1);
-		if (Step >= 28 && Step <= 33) bOK &= Speed > 100.;
+		if (Step == 15) bOK &= FMath::IsNearlyEqual(Offset.Yaw, 110., 0.1);
+		if (Step == 17) bOK &= FMath::IsNearlyEqual(Offset.Pitch, -60., 0.1);
+		if (Step == 19) bOK &= Rotation.Equals(Forward, 0.1);
+		if (Step >= 38 && Step <= 43) bOK &= Speed > 100.;
+		if (Step == 3) Vehicle = Car;
+		if (Step >= 3)
+		{
+			using State = EAscentEngineState;
+			const State Expected = Step < 10 || Step >= 65 ? State::Off : Step < 13 ? State::Starting : State::Running;
+			bOK &= Vehicle.IsValid() && (!Car || Vehicle.Get() == Car) && Vehicle->GetEngineState() == Expected;
+			if (Step <= 12) bOK &= Speed < 10.;
+			if (Step == 64) CoastSpeed = Speed;
+			if (Step == 65) bOK &= Speed > CoastSpeed * .6 && Speed > 100.;
+			if (Step == 66) BrakeSpeed = Speed;
+			if (Step == 68) bOK &= Speed < BrakeSpeed * .8;
+			if (Step == 71) bOK &= Speed < 10.;
+			if (Vehicle.IsValid())
+			{
+				const float RPM = Vehicle->GetEngineRPM();
+				if (Expected != State::Running) bOK &= RPM == 0.f;
+				if (Step == 43) bOK &= RPM > 0.f;
+				if (bCheckAudio)
+				{
+					auto Playing = [&Vehicle](FName Name)
+					{
+						auto* Voice = FindObjectFast<UAudioComponent>(Vehicle.Get(), Name);
+						const bool bPlaying = Voice && Voice->Sound && Voice->IsPlaying();
+						UE_LOG(LogTemp, Display, TEXT("VehicleAudio %s playing=%d"), *Name.ToString(), bPlaying);
+						return bPlaying;
+					};
+					if (Step == 10) bOK &= Playing(TEXT("Starter"));
+					if (Step == 13) bOK &= Playing(TEXT("Catch"));
+					if (Step == 23 || Step == 43) bOK &= Playing(TEXT("Idle")) && Playing(TEXT("Pull"));
+					if (Step == 65) bOK &= Playing(TEXT("Stop")) && Playing(TEXT("Tyres"));
+				}
+			}
+		}
 		if (Car && !FParse::Param(FCommandLine::Get(), TEXT("SportsCar")))
 		{
 			bOK &= Car->IsA<ALuxurySUV>();
@@ -143,12 +198,12 @@ void StartCameraTest(UWorld* World)
 				bOK &= World->LineTraceSingleByChannel(Hit, Center + Car->GetActorRightVector() * 200.,
 					Center, ECC_Pawn) && Hit.GetActor() == Car;
 			}
-			if (Step == 47 && Wheel)
+			if (Step == 57 && Wheel)
 			{
 				InitialYaw = Car->GetActorRotation().Yaw;
 				WheelStart = Wheel->GetRelativeRotation().Quaternion();
 			}
-			if (Step == 52 && Wheel)
+			if (Step == 62 && Wheel)
 			{
 				const auto& Drive = Car->GetChaosVehicleMovement();
 				const double Turn = FMath::Abs(FMath::FindDeltaAngleDegrees(InitialYaw, Car->GetActorRotation().Yaw));
@@ -161,9 +216,10 @@ void StartCameraTest(UWorld* World)
 		UE_LOG(LogTemp, Display, TEXT("CameraTest %d %s %s speed=%.1f rotation=%s local=%s"), Step,
 			bOK ? TEXT("OK") : TEXT("FAIL"), *GetNameSafe(Active), Speed, *Rotation.ToString(),
 			Active ? *Pawn->GetActorTransform().InverseTransformPosition(Active->GetComponentLocation()).ToString() : TEXT("-"));
-		if (FApp::CanEverRender() && (Step == 4 || Step == 12 || Step == 20))
+		// Screenshot readback can stall input for several timer intervals in real time.
+		if (!bCheckAudio && FApp::CanEverRender() && (Step == 14 || Step == 22 || Step == 30))
 		{
-			FScreenshotRequest::RequestScreenshot(FString::Printf(TEXT("AscentCamera%d"), Step), false, true);
+			FScreenshotRequest::RequestScreenshot(FString::Printf(TEXT("AscentCamera%d"), Step), true, true);
 		}
 		if (!bOK || ++Step == UE_ARRAY_COUNT(Steps))
 		{

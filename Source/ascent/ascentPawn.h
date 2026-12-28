@@ -8,11 +8,15 @@
 #include "ascentPawn.generated.h"
 
 class UCameraComponent;
+class UAudioComponent;
 class USpringArmComponent;
 class UInputAction;
 class UInputMappingContext;
 class UChaosWheeledVehicleMovementComponent;
 struct FInputActionValue;
+
+UENUM(BlueprintType)
+enum class EAscentEngineState : uint8 { Off, Starting, Running };
 
 /**
  *  Vehicle Pawn class
@@ -72,6 +76,32 @@ class AascentPawn : public AWheeledVehiclePawn
 	void CenterView();
 	void LookVertical(const FInputActionValue& Value);
 
+	UPROPERTY(EditDefaultsOnly, Category="Ignition", meta=(ClampMin="0.1", Units="s"))
+	float StartDuration = 1.f;
+
+	UPROPERTY(VisibleAnywhere, Category="Vehicle Audio")
+	TObjectPtr<UAudioComponent> Starter;
+	UPROPERTY(VisibleAnywhere, Category="Vehicle Audio")
+	TObjectPtr<UAudioComponent> Ignition;
+	UPROPERTY(VisibleAnywhere, Category="Vehicle Audio")
+	TObjectPtr<UAudioComponent> Idle;
+	UPROPERTY(VisibleAnywhere, Category="Vehicle Audio")
+	TObjectPtr<UAudioComponent> Pull;
+	UPROPERTY(VisibleAnywhere, Category="Vehicle Audio")
+	TObjectPtr<UAudioComponent> Shutdown;
+	UPROPERTY(VisibleAnywhere, Category="Vehicle Audio")
+	TObjectPtr<UAudioComponent> Tyres;
+
+	FTimerHandle StartTimer;
+	EAscentEngineState EngineState = EAscentEngineState::Off;
+	bool bReverseOnBrake = false;
+	int32 AudioView = INDEX_NONE;
+	void ToggleIgnition();
+	void FinishStart();
+	void SetEngineRunning(bool bRunning);
+	void CreateVehicleAudio();
+	void UpdateVehicleAudio();
+
 	/** Cast pointer to the Chaos Vehicle movement component */
 	TObjectPtr<UChaosWheeledVehicleMovementComponent> ChaosVehicleMovement;
 
@@ -123,6 +153,12 @@ protected:
 
 public:
 	AascentPawn();
+
+	UFUNCTION(BlueprintPure, Category="Ignition")
+	EAscentEngineState GetEngineState() const { return EngineState; }
+
+	UFUNCTION(BlueprintPure, Category="Ignition")
+	float GetEngineRPM() const;
 
 	// Begin Pawn interface
 

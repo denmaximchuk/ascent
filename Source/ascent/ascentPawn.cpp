@@ -64,6 +64,7 @@ AascentPawn::AascentPawn()
 
 	// get the Chaos Wheeled movement component
 	ChaosVehicleMovement = CastChecked<UChaosWheeledVehicleMovementComponent>(GetVehicleMovement());
+	CreateVehicleAudio();
 
 }
 
@@ -95,7 +96,7 @@ void AascentPawn::SetupPlayerInputComponent(class UInputComponent* PlayerInputCo
 
 		EnhancedInputComponent->BindAction(ToggleCameraAction, ETriggerEvent::Started, this, &AascentPawn::ToggleCamera);
 
-		// Consume camera keys before template mappings, including any vehicle reset on R.
+		// Pawn-only actions take priority over the template mappings.
 		CameraContext = NewObject<UInputMappingContext>(this);
 		auto Map = [this](FKey Key, EInputActionValueType Type)
 		{
@@ -105,6 +106,8 @@ void AascentPawn::SetupPlayerInputComponent(class UInputComponent* PlayerInputCo
 			CameraContext->MapKey(Action, Key);
 			return Action;
 		};
+		EnhancedInputComponent->BindAction(Map(EKeys::I, EInputActionValueType::Boolean),
+			ETriggerEvent::Started, this, &AascentPawn::ToggleIgnition);
 		EnhancedInputComponent->BindAction(Map(EKeys::C, EInputActionValueType::Boolean),
 			ETriggerEvent::Started, this, &AascentPawn::DoToggleCamera);
 		EnhancedInputComponent->BindAction(Map(EKeys::R, EInputActionValueType::Boolean),
@@ -145,6 +148,8 @@ void AascentPawn::UnPossessed()
 void AascentPawn::BeginPlay()
 {
 	Super::BeginPlay();
+	bReverseOnBrake = ChaosVehicleMovement->bReverseAsBrake;
+	SetEngineRunning(false);
 
 	DriverForward = FrontCamera->GetRelativeRotation();
 	ChaseForward = BackSpringArm->GetRelativeRotation();
@@ -168,6 +173,7 @@ void AascentPawn::EndPlay(EEndPlayReason::Type EndPlayReason)
 {
 	// clear the flipped check timer
 	GetWorld()->GetTimerManager().ClearTimer(FlipCheckTimer);
+	GetWorld()->GetTimerManager().ClearTimer(StartTimer);
 
 	Super::EndPlay(EndPlayReason);
 }
@@ -175,6 +181,7 @@ void AascentPawn::EndPlay(EEndPlayReason::Type EndPlayReason)
 void AascentPawn::Tick(float Delta)
 {
 	Super::Tick(Delta);
+	UpdateVehicleAudio();
 
 	// add some angular damping if the vehicle is in midair
 	bool bMovingOnGround = ChaosVehicleMovement->IsMovingOnGround();
@@ -256,7 +263,7 @@ void AascentPawn::DoSteering(float SteeringValue)
 void AascentPawn::DoThrottle(float ThrottleValue)
 {
 	// add the input
-	ChaosVehicleMovement->SetThrottleInput(ThrottleValue);
+	ChaosVehicleMovement->SetThrottleInput(EngineState == EAscentEngineState::Running ? ThrottleValue : 0.f);
 
 	// reset the brake input
 	ChaosVehicleMovement->SetBrakeInput(0.0f);
