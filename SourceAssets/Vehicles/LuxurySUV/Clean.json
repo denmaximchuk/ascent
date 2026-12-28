@@ -1,0 +1,1013 @@
+{
+  "asset": {
+    "generator": "glTF-Transform v4.5.1",
+    "version": "2.0",
+    "copyright": "\"Luxury SUV\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0",
+    "extras": {
+      "title": "Luxury SUV",
+      "author": "vinish.dev",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "source": "https://vinish.dev/free-3d-models/",
+      "credit": "\"Luxury SUV\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+    }
+  },
+  "images": [
+    {
+      "name": "plastic",
+      "mimeType": "image/jpeg",
+      "uri": "Textures/Clean/plastic.jpg"
+    },
+    {
+      "name": "plastic_normal",
+      "mimeType": "image/jpeg",
+      "uri": "Textures/Clean/plastic_normal.jpg"
+    },
+    {
+      "name": "rubber",
+      "mimeType": "image/jpeg",
+      "uri": "Textures/Clean/rubber.jpg"
+    },
+    {
+      "name": "rubber_normal",
+      "mimeType": "image/jpeg",
+      "uri": "Textures/Clean/rubber_normal.jpg"
+    },
+    {
+      "name": "treadRoad",
+      "mimeType": "image/jpeg",
+      "uri": "Textures/Clean/treadRoad.jpg"
+    },
+    {
+      "name": "treadRoad_normal",
+      "mimeType": "image/jpeg",
+      "uri": "Textures/Clean/treadRoad_normal.jpg"
+    },
+    {
+      "name": "side",
+      "mimeType": "image/jpeg",
+      "uri": "Textures/Clean/side.jpg"
+    },
+    {
+      "name": "side_normal",
+      "mimeType": "image/jpeg",
+      "uri": "Textures/Clean/side_normal.jpg"
+    },
+    {
+      "name": "hex",
+      "mimeType": "image/png",
+      "uri": "Textures/Clean/hex.png"
+    },
+    {
+      "name": "diamond",
+      "mimeType": "image/png",
+      "uri": "Textures/Clean/diamond.png"
+    },
+    {
+      "name": "plates",
+      "mimeType": "image/jpeg",
+      "uri": "Textures/Clean/plates.jpg"
+    },
+    {
+      "name": "trim",
+      "mimeType": "image/jpeg",
+      "uri": "Textures/Clean/trim.jpg"
+    },
+    {
+      "name": "trim_normal",
+      "mimeType": "image/jpeg",
+      "uri": "Textures/Clean/trim_normal.jpg"
+    },
+    {
+      "name": "leatherCream",
+      "mimeType": "image/jpeg",
+      "uri": "Textures/Clean/leatherCream.jpg"
+    },
+    {
+      "name": "leatherCream_normal",
+      "mimeType": "image/jpeg",
+      "uri": "Textures/Clean/leatherCream_normal.jpg"
+    },
+    {
+      "name": "perfCream",
+      "mimeType": "image/jpeg",
+      "uri": "Textures/Clean/perfCream.jpg"
+    },
+    {
+      "name": "perfCream_normal",
+      "mimeType": "image/jpeg",
+      "uri": "Textures/Clean/perfCream_normal.jpg"
+    },
+    {
+      "name": "wood",
+      "mimeType": "image/jpeg",
+      "uri": "Textures/Clean/wood.jpg"
+    },
+    {
+      "name": "wood_normal",
+      "mimeType": "image/jpeg",
+      "uri": "Textures/Clean/wood_normal.jpg"
+    },
+    {
+      "name": "screens",
+      "mimeType": "image/jpeg",
+      "uri": "Textures/Clean/screens.jpg"
+    }
+  ],
+  "materials": [
+    {
+      "name": "Paint_Pearl",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.7379104087727308,
+          0.768151147247507,
+          0.7912979403326302,
+          1
+        ],
+        "roughnessFactor": 0.35,
+        "metallicFactor": 0.25
+      },
+      "extensions": {
+        "KHR_materials_clearcoat": {
+          "clearcoatFactor": 1,
+          "clearcoatRoughnessFactor": 0.03
+        }
+      }
+    },
+    {
+      "name": "Gap",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.001821161901293025,
+          0.001821161901293025,
+          0.0021246888848418626,
+          1
+        ],
+        "roughnessFactor": 0.95,
+        "metallicFactor": 0
+      }
+    },
+    {
+      "name": "Arch",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.004391442037410293,
+          0.004776953480693729,
+          0.005181516702338386,
+          1
+        ],
+        "roughnessFactor": 0.92,
+        "metallicFactor": 0
+      }
+    },
+    {
+      "name": "Under",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.02315336617811041,
+          0.024157632448504756,
+          0.026241221894849898,
+          1
+        ],
+        "roughnessFactor": 0.9,
+        "metallicFactor": 0
+      }
+    },
+    {
+      "name": "Seal",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.003346535763899161,
+          0.003346535763899161,
+          0.003676507324047436,
+          1
+        ],
+        "roughnessFactor": 0.7,
+        "metallicFactor": 0
+      }
+    },
+    {
+      "name": "Plastic",
+      "pbrMetallicRoughness": {
+        "roughnessFactor": 0.62,
+        "metallicFactor": 0,
+        "baseColorTexture": {
+          "index": 0
+        }
+      },
+      "normalTexture": {
+        "index": 1
+      }
+    },
+    {
+      "name": "Piano",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.0024282158683907,
+          0.0027317428519395373,
+          0.003035269835488375,
+          1
+        ],
+        "roughnessFactor": 0.08,
+        "metallicFactor": 0.1
+      }
+    },
+    {
+      "name": "Wiper",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.005181516702338386,
+          0.005605391624202723,
+          0.006048833022857054,
+          1
+        ],
+        "roughnessFactor": 0.6,
+        "metallicFactor": 0
+      }
+    },
+    {
+      "name": "Glass",
+      "alphaMode": "BLEND",
+      "doubleSided": true,
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.005181516702338386,
+          0.008023192985384994,
+          0.010329823029626936,
+          0.42
+        ],
+        "roughnessFactor": 0.02,
+        "metallicFactor": 0.1
+      }
+    },
+    {
+      "name": "Glass_Dark",
+      "alphaMode": "BLEND",
+      "doubleSided": true,
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.0021246888848418626,
+          0.0027317428519395373,
+          0.003346535763899161,
+          0.78
+        ],
+        "roughnessFactor": 0.02,
+        "metallicFactor": 0.1
+      }
+    },
+    {
+      "name": "Frit",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.0015176349177441874,
+          0.001821161901293025,
+          0.001821161901293025,
+          1
+        ],
+        "roughnessFactor": 0.25,
+        "metallicFactor": 0
+      }
+    },
+    {
+      "name": "Chrome",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.768151147247507,
+          0.7912979403326302,
+          0.8148465722161012,
+          1
+        ],
+        "roughnessFactor": 0.06
+      }
+    },
+    {
+      "name": "Satin",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.3419144249086609,
+          0.3662525955988395,
+          0.39157247774972326,
+          1
+        ],
+        "roughnessFactor": 0.28
+      }
+    },
+    {
+      "name": "Steel",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.23455058216100522,
+          0.25015828472995344,
+          0.2704977910130658,
+          1
+        ],
+        "roughnessFactor": 0.36
+      }
+    },
+    {
+      "name": "Bolt",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.17788841598362912,
+          0.19120168274079138,
+          0.20863687014525575,
+          1
+        ],
+        "roughnessFactor": 0.35
+      }
+    },
+    {
+      "name": "Cast",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.15292615199615017,
+          0.162029375639111,
+          0.17464740365558504,
+          1
+        ],
+        "roughnessFactor": 0.5,
+        "metallicFactor": 0.9
+      }
+    },
+    {
+      "name": "Exhaust",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.20507873639031693,
+          0.18782077230067787,
+          0.16826940018969075,
+          1
+        ],
+        "roughnessFactor": 0.4
+      }
+    },
+    {
+      "name": "Chassis",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.010960094006488246,
+          0.011612245179743885,
+          0.012983032342173012,
+          1
+        ],
+        "roughnessFactor": 0.6,
+        "metallicFactor": 0.4
+      }
+    },
+    {
+      "name": "Spring",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.014443843596092545,
+          0.01599629336550963,
+          0.018500220128379697,
+          1
+        ],
+        "roughnessFactor": 0.45,
+        "metallicFactor": 0.4
+      }
+    },
+    {
+      "name": "Damper",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.043735029256973465,
+          0.04817182422688942,
+          0.05448027644244237,
+          1
+        ],
+        "roughnessFactor": 0.4,
+        "metallicFactor": 0.6
+      }
+    },
+    {
+      "name": "Alloy",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.45641102318040466,
+          0.4793201831008268,
+          0.5028864580325687,
+          1
+        ],
+        "roughnessFactor": 0.24
+      }
+    },
+    {
+      "name": "Alloy_Dark",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.03433980680868217,
+          0.0382043715953465,
+          0.043735029256973465,
+          1
+        ],
+        "roughnessFactor": 0.38,
+        "metallicFactor": 0.8
+      }
+    },
+    {
+      "name": "Cap",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.010960094006488246,
+          0.012286488356915872,
+          0.014443843596092545,
+          1
+        ],
+        "roughnessFactor": 0.25,
+        "metallicFactor": 0.5
+      }
+    },
+    {
+      "name": "Disc",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.20507873639031693,
+          0.21586050011389926,
+          0.23074004852434915,
+          1
+        ],
+        "roughnessFactor": 0.34
+      }
+    },
+    {
+      "name": "Disc_Hat",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.07036009569659588,
+          0.07618538148130785,
+          0.08437621154414882,
+          1
+        ],
+        "roughnessFactor": 0.45,
+        "metallicFactor": 0.9
+      }
+    },
+    {
+      "name": "Pad",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.02518685962736163,
+          0.02315336617811041,
+          0.021219010376003555,
+          1
+        ],
+        "roughnessFactor": 0.9,
+        "metallicFactor": 0
+      }
+    },
+    {
+      "name": "Caliper_Black",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.008568125618069307,
+          0.009134058702220787,
+          0.010960094006488246,
+          1
+        ],
+        "roughnessFactor": 0.35,
+        "metallicFactor": 0.5
+      }
+    },
+    {
+      "name": "Dark",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.005605391624202723,
+          0.006512090792594475,
+          0.007499032043226175,
+          1
+        ],
+        "roughnessFactor": 0.6,
+        "metallicFactor": 0
+      }
+    },
+    {
+      "name": "Tyre",
+      "pbrMetallicRoughness": {
+        "roughnessFactor": 0.92,
+        "metallicFactor": 0,
+        "baseColorTexture": {
+          "index": 2
+        }
+      },
+      "normalTexture": {
+        "index": 3
+      }
+    },
+    {
+      "name": "Tread_Car",
+      "pbrMetallicRoughness": {
+        "roughnessFactor": 0.93,
+        "metallicFactor": 0,
+        "baseColorTexture": {
+          "index": 4
+        }
+      },
+      "normalTexture": {
+        "index": 5
+      }
+    },
+    {
+      "name": "Sidewall",
+      "pbrMetallicRoughness": {
+        "roughnessFactor": 0.9,
+        "metallicFactor": 0,
+        "baseColorTexture": {
+          "index": 6
+        }
+      },
+      "normalTexture": {
+        "index": 7
+      }
+    },
+    {
+      "name": "Lens",
+      "alphaMode": "BLEND",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.8549926081242338,
+          0.9046611743911496,
+          0.9559733532492861,
+          0.16
+        ],
+        "roughnessFactor": 0.03,
+        "metallicFactor": 0
+      }
+    },
+    {
+      "name": "Lens_Red",
+      "alphaMode": "BLEND",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.43415363617474895,
+          0.0024282158683907,
+          0.005181516702338386,
+          0.62
+        ],
+        "roughnessFactor": 0.06,
+        "metallicFactor": 0
+      }
+    },
+    {
+      "name": "Lamp_Black",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.004024717018496307,
+          0.004776953480693729,
+          0.005605391624202723,
+          1
+        ],
+        "roughnessFactor": 0.22,
+        "metallicFactor": 0.4
+      }
+    },
+    {
+      "name": "Lamp_Wall",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.010960094006488246,
+          0.012983032342173012,
+          0.01520851442291271,
+          1
+        ],
+        "roughnessFactor": 0.25,
+        "metallicFactor": 0.4
+      }
+    },
+    {
+      "name": "Lamp_RedDark",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.042311410620809675,
+          0.0015176349177441874,
+          0.0024282158683907,
+          1
+        ],
+        "roughnessFactor": 0.3,
+        "metallicFactor": 0
+      }
+    },
+    {
+      "name": "LED_Red",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          1,
+          0.02315336617811041,
+          0.014443843596092545,
+          1
+        ],
+        "roughnessFactor": 0.3,
+        "metallicFactor": 0
+      },
+      "emissiveFactor": [
+        0.7454042095403874,
+        0.005181516702338386,
+        0.005181516702338386
+      ]
+    },
+    {
+      "name": "LED",
+      "pbrMetallicRoughness": {
+        "roughnessFactor": 0.2,
+        "metallicFactor": 0
+      },
+      "emissiveFactor": [
+        0.7379104087727308,
+        0.8148465722161012,
+        1
+      ]
+    },
+    {
+      "name": "Lamp_Amber",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.6938717612919899,
+          0.18782077230067787,
+          0.003035269835488375,
+          1
+        ],
+        "roughnessFactor": 0.16,
+        "metallicFactor": 0
+      },
+      "emissiveFactor": [
+        0.06847816984440017,
+        0.01599629336550963,
+        0
+      ]
+    },
+    {
+      "name": "Projector",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.39675523072562685,
+          0.5271151257058131,
+          0.6724431569576875,
+          1
+        ],
+        "roughnessFactor": 0.02,
+        "metallicFactor": 0.55
+      }
+    },
+    {
+      "name": "Reflector",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.1946178304415758,
+          0.003676507324047436,
+          0.005181516702338386,
+          1
+        ],
+        "roughnessFactor": 0.3,
+        "metallicFactor": 0
+      }
+    },
+    {
+      "name": "Grille_Frame",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.006048833022857054,
+          0.006512090792594475,
+          0.007499032043226175,
+          1
+        ],
+        "roughnessFactor": 0.4,
+        "metallicFactor": 0
+      }
+    },
+    {
+      "name": "Mesh_Hex",
+      "alphaMode": "MASK",
+      "alphaCutoff": 0.5,
+      "doubleSided": true,
+      "pbrMetallicRoughness": {
+        "roughnessFactor": 0.4,
+        "metallicFactor": 0.4,
+        "baseColorTexture": {
+          "index": 8
+        }
+      }
+    },
+    {
+      "name": "Mesh_Chrome",
+      "alphaMode": "MASK",
+      "alphaCutoff": 0.5,
+      "doubleSided": true,
+      "pbrMetallicRoughness": {
+        "roughnessFactor": 0.14,
+        "baseColorTexture": {
+          "index": 9
+        }
+      }
+    },
+    {
+      "name": "Mirror",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.5457244613701866,
+          0.6038273388553378,
+          0.6444796819705821,
+          1
+        ],
+        "roughnessFactor": 0.03
+      }
+    },
+    {
+      "name": "Mirror_Case",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.007499032043226175,
+          0.008568125618069307,
+          0.010329823029626936,
+          1
+        ],
+        "roughnessFactor": 0.5,
+        "metallicFactor": 0
+      }
+    },
+    {
+      "name": "Plate",
+      "pbrMetallicRoughness": {
+        "roughnessFactor": 0.45,
+        "metallicFactor": 0,
+        "baseColorTexture": {
+          "index": 10
+        }
+      }
+    },
+    {
+      "name": "Plate_Back",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.2581828529215958,
+          0.2704977910130658,
+          0.2874408377269175,
+          1
+        ],
+        "roughnessFactor": 0.4,
+        "metallicFactor": 0.8
+      }
+    },
+    {
+      "name": "Trim",
+      "pbrMetallicRoughness": {
+        "roughnessFactor": 0.75,
+        "metallicFactor": 0,
+        "baseColorTexture": {
+          "index": 11
+        }
+      },
+      "normalTexture": {
+        "index": 12
+      }
+    },
+    {
+      "name": "Skin",
+      "doubleSided": true,
+      "pbrMetallicRoughness": {
+        "roughnessFactor": 0.75,
+        "metallicFactor": 0,
+        "baseColorTexture": {
+          "index": 11
+        }
+      },
+      "normalTexture": {
+        "index": 12
+      }
+    },
+    {
+      "name": "Carpet",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.008568125618069307,
+          0.009134058702220787,
+          0.010329823029626936,
+          1
+        ],
+        "metallicFactor": 0
+      }
+    },
+    {
+      "name": "Headliner",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.3762621229909065,
+          0.3662525955988395,
+          0.33245153634617935,
+          1
+        ],
+        "metallicFactor": 0
+      }
+    },
+    {
+      "name": "Seat_Cream",
+      "pbrMetallicRoughness": {
+        "roughnessFactor": 0.55,
+        "metallicFactor": 0,
+        "baseColorTexture": {
+          "index": 13
+        }
+      },
+      "normalTexture": {
+        "index": 14
+      }
+    },
+    {
+      "name": "Seat_Insert_Cream",
+      "pbrMetallicRoughness": {
+        "roughnessFactor": 0.65,
+        "metallicFactor": 0,
+        "baseColorTexture": {
+          "index": 15
+        }
+      },
+      "normalTexture": {
+        "index": 16
+      }
+    },
+    {
+      "name": "Wood",
+      "pbrMetallicRoughness": {
+        "roughnessFactor": 0.22,
+        "metallicFactor": 0,
+        "baseColorTexture": {
+          "index": 17
+        }
+      },
+      "normalTexture": {
+        "index": 18
+      }
+    },
+    {
+      "name": "Screens",
+      "pbrMetallicRoughness": {
+        "roughnessFactor": 0.12,
+        "metallicFactor": 0,
+        "baseColorTexture": {
+          "index": 19
+        }
+      },
+      "emissiveFactor": [
+        1,
+        1,
+        1
+      ],
+      "emissiveTexture": {
+        "index": 19
+      }
+    },
+    {
+      "name": "Screen_Edge",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.0015176349177441874,
+          0.001821161901293025,
+          0.0021246888848418626,
+          1
+        ],
+        "roughnessFactor": 0.15,
+        "metallicFactor": 0
+      }
+    },
+    {
+      "name": "Speaker",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.024157632448504756,
+          0.026241221894849898,
+          0.0295568344378088,
+          1
+        ],
+        "roughnessFactor": 0.7,
+        "metallicFactor": 0.4
+      }
+    },
+    {
+      "name": "Belt",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.006995410187265387,
+          0.007499032043226175,
+          0.008023192985384994,
+          1
+        ],
+        "roughnessFactor": 0.9,
+        "metallicFactor": 0
+      }
+    },
+    {
+      "name": "Belt_Red",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.33245153634617935,
+          0.005181516702338386,
+          0.008023192985384994,
+          1
+        ],
+        "roughnessFactor": 0.6,
+        "metallicFactor": 0
+      }
+    },
+    {
+      "name": "Pedal",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.32314320911295075,
+          0.3419144249086609,
+          0.3613067797835095,
+          1
+        ],
+        "roughnessFactor": 0.4,
+        "metallicFactor": 0.9
+      }
+    }
+  ],
+  "samplers": [
+    {
+      "wrapS": 10497,
+      "wrapT": 10497
+    }
+  ],
+  "textures": [
+    {
+      "source": 0,
+      "sampler": 0
+    },
+    {
+      "source": 1,
+      "sampler": 0
+    },
+    {
+      "source": 2,
+      "sampler": 0
+    },
+    {
+      "source": 3,
+      "sampler": 0
+    },
+    {
+      "source": 4,
+      "sampler": 0
+    },
+    {
+      "source": 5,
+      "sampler": 0
+    },
+    {
+      "source": 6,
+      "sampler": 0
+    },
+    {
+      "source": 7,
+      "sampler": 0
+    },
+    {
+      "source": 8,
+      "sampler": 0
+    },
+    {
+      "source": 9,
+      "sampler": 0
+    },
+    {
+      "source": 10,
+      "sampler": 0
+    },
+    {
+      "source": 11,
+      "sampler": 0
+    },
+    {
+      "source": 12,
+      "sampler": 0
+    },
+    {
+      "source": 13,
+      "sampler": 0
+    },
+    {
+      "source": 14,
+      "sampler": 0
+    },
+    {
+      "source": 15,
+      "sampler": 0
+    },
+    {
+      "source": 16,
+      "sampler": 0
+    },
+    {
+      "source": 17,
+      "sampler": 0
+    },
+    {
+      "source": 18,
+      "sampler": 0
+    },
+    {
+      "source": 19,
+      "sampler": 0
+    }
+  ]
+}

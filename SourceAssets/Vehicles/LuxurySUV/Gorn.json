@@ -1,0 +1,1853 @@
+{
+  "parameters": {
+    "PaintColor": [
+      0.026,
+      0.033,
+      0.041,
+      1
+    ],
+    "DirtAmount": 1.0,
+    "PaintWear": 1.0,
+    "RustAmount": 1.0,
+    "InteriorWear": 1.0,
+    "GlassDirt": 1.0
+  },
+  "recipes": {
+    "Body": {
+      "Paint_Pearl": {
+        "mask": "Exterior",
+        "layers": [
+          [
+            "R",
+            "DirtAmount",
+            0.94,
+            [
+              0.15,
+              0.112,
+              0.076,
+              1
+            ]
+          ],
+          [
+            "G",
+            "PaintWear",
+            0.74,
+            [
+              0.36,
+              0.33,
+              0.28,
+              1
+            ]
+          ],
+          [
+            "B",
+            "RustAmount",
+            0.97,
+            [
+              0.142,
+              0.035,
+              0.009,
+              1
+            ]
+          ]
+        ],
+        "roughness": 0.48,
+        "roughness_gain": 0.36,
+        "paint": true
+      },
+      "Gap": {
+        "mask": "Exterior",
+        "layers": [
+          [
+            "R",
+            "DirtAmount",
+            0.94,
+            [
+              0.15,
+              0.112,
+              0.076,
+              1
+            ]
+          ],
+          [
+            "G",
+            "PaintWear",
+            0.74,
+            [
+              0.36,
+              0.33,
+              0.28,
+              1
+            ]
+          ]
+        ],
+        "roughness": 0.949999988079071,
+        "roughness_gain": 0.36,
+        "paint": false
+      },
+      "Arch": {
+        "mask": "Exterior",
+        "layers": [
+          [
+            "R",
+            "DirtAmount",
+            0.46,
+            [
+              0.081,
+              0.061,
+              0.042,
+              1
+            ]
+          ],
+          [
+            "G",
+            "PaintWear",
+            0.18,
+            [
+              0.36,
+              0.33,
+              0.28,
+              1
+            ]
+          ],
+          [
+            "B",
+            "RustAmount",
+            0.97,
+            [
+              0.142,
+              0.035,
+              0.009,
+              1
+            ]
+          ]
+        ],
+        "roughness": 0.9200000166893005,
+        "roughness_gain": 0.36,
+        "paint": false
+      },
+      "Under": {
+        "mask": "Exterior",
+        "layers": [
+          [
+            "R",
+            "DirtAmount",
+            0.46,
+            [
+              0.081,
+              0.061,
+              0.042,
+              1
+            ]
+          ],
+          [
+            "G",
+            "PaintWear",
+            0.74,
+            [
+              0.36,
+              0.33,
+              0.28,
+              1
+            ]
+          ]
+        ],
+        "roughness": 0.8999999761581421,
+        "roughness_gain": 0.36,
+        "paint": false
+      },
+      "Seal": {
+        "mask": "Exterior",
+        "layers": [
+          [
+            "R",
+            "DirtAmount",
+            0.94,
+            [
+              0.15,
+              0.112,
+              0.076,
+              1
+            ]
+          ],
+          [
+            "G",
+            "PaintWear",
+            0.74,
+            [
+              0.36,
+              0.33,
+              0.28,
+              1
+            ]
+          ]
+        ],
+        "roughness": 0.699999988079071,
+        "roughness_gain": 0.36,
+        "paint": false
+      },
+      "Plastic": {
+        "mask": "Exterior",
+        "layers": [
+          [
+            "R",
+            "DirtAmount",
+            0.94,
+            [
+              0.15,
+              0.112,
+              0.076,
+              1
+            ]
+          ],
+          [
+            "G",
+            "PaintWear",
+            0.74,
+            [
+              0.36,
+              0.33,
+              0.28,
+              1
+            ]
+          ]
+        ],
+        "roughness": 0.6200000047683716,
+        "roughness_gain": 0.36,
+        "paint": false
+      },
+      "Piano": {
+        "mask": "Exterior",
+        "layers": [
+          [
+            "R",
+            "DirtAmount",
+            0.94,
+            [
+              0.15,
+              0.112,
+              0.076,
+              1
+            ]
+          ],
+          [
+            "G",
+            "PaintWear",
+            0.74,
+            [
+              0.36,
+              0.33,
+              0.28,
+              1
+            ]
+          ]
+        ],
+        "roughness": 0.35,
+        "roughness_gain": 0.36,
+        "paint": false
+      },
+      "Wiper": {
+        "mask": "Exterior",
+        "layers": [
+          [
+            "R",
+            "DirtAmount",
+            0.94,
+            [
+              0.15,
+              0.112,
+              0.076,
+              1
+            ]
+          ],
+          [
+            "G",
+            "PaintWear",
+            0.74,
+            [
+              0.36,
+              0.33,
+              0.28,
+              1
+            ]
+          ]
+        ],
+        "roughness": 0.6000000238418579,
+        "roughness_gain": 0.36,
+        "paint": false
+      },
+      "Frit": {
+        "mask": "Exterior",
+        "layers": [
+          [
+            "R",
+            "DirtAmount",
+            0.94,
+            [
+              0.15,
+              0.112,
+              0.076,
+              1
+            ]
+          ],
+          [
+            "G",
+            "PaintWear",
+            0.74,
+            [
+              0.36,
+              0.33,
+              0.28,
+              1
+            ]
+          ]
+        ],
+        "roughness": 0.35,
+        "roughness_gain": 0.36,
+        "paint": false
+      },
+      "Chrome": {
+        "mask": "Exterior",
+        "layers": [
+          [
+            "R",
+            "DirtAmount",
+            0.94,
+            [
+              0.15,
+              0.112,
+              0.076,
+              1
+            ]
+          ],
+          [
+            "G",
+            "PaintWear",
+            0.74,
+            [
+              0.36,
+              0.33,
+              0.28,
+              1
+            ]
+          ]
+        ],
+        "roughness": 0.35,
+        "roughness_gain": 0.36,
+        "paint": false
+      },
+      "Satin": {
+        "mask": "Exterior",
+        "layers": [
+          [
+            "R",
+            "DirtAmount",
+            0.94,
+            [
+              0.15,
+              0.112,
+              0.076,
+              1
+            ]
+          ],
+          [
+            "G",
+            "PaintWear",
+            0.74,
+            [
+              0.36,
+              0.33,
+              0.28,
+              1
+            ]
+          ]
+        ],
+        "roughness": 0.35,
+        "roughness_gain": 0.36,
+        "paint": false
+      },
+      "Steel": {
+        "mask": "Exterior",
+        "layers": [
+          [
+            "R",
+            "DirtAmount",
+            0.94,
+            [
+              0.15,
+              0.112,
+              0.076,
+              1
+            ]
+          ],
+          [
+            "G",
+            "PaintWear",
+            0.74,
+            [
+              0.36,
+              0.33,
+              0.28,
+              1
+            ]
+          ],
+          [
+            "B",
+            "RustAmount",
+            0.97,
+            [
+              0.142,
+              0.035,
+              0.009,
+              1
+            ]
+          ]
+        ],
+        "roughness": 0.36000001430511475,
+        "roughness_gain": 0.36,
+        "paint": false
+      },
+      "Bolt": {
+        "mask": "Exterior",
+        "layers": [
+          [
+            "R",
+            "DirtAmount",
+            0.94,
+            [
+              0.15,
+              0.112,
+              0.076,
+              1
+            ]
+          ],
+          [
+            "G",
+            "PaintWear",
+            0.74,
+            [
+              0.36,
+              0.33,
+              0.28,
+              1
+            ]
+          ],
+          [
+            "B",
+            "RustAmount",
+            0.97,
+            [
+              0.142,
+              0.035,
+              0.009,
+              1
+            ]
+          ]
+        ],
+        "roughness": 0.35,
+        "roughness_gain": 0.36,
+        "paint": false
+      },
+      "Cast": {
+        "mask": "Exterior",
+        "layers": [
+          [
+            "R",
+            "DirtAmount",
+            0.94,
+            [
+              0.15,
+              0.112,
+              0.076,
+              1
+            ]
+          ],
+          [
+            "G",
+            "PaintWear",
+            0.74,
+            [
+              0.36,
+              0.33,
+              0.28,
+              1
+            ]
+          ]
+        ],
+        "roughness": 0.5,
+        "roughness_gain": 0.36,
+        "paint": false
+      },
+      "Exhaust": {
+        "mask": "Exterior",
+        "layers": [
+          [
+            "R",
+            "DirtAmount",
+            0.94,
+            [
+              0.15,
+              0.112,
+              0.076,
+              1
+            ]
+          ],
+          [
+            "G",
+            "PaintWear",
+            0.74,
+            [
+              0.36,
+              0.33,
+              0.28,
+              1
+            ]
+          ],
+          [
+            "B",
+            "RustAmount",
+            0.97,
+            [
+              0.142,
+              0.035,
+              0.009,
+              1
+            ]
+          ]
+        ],
+        "roughness": 0.4000000059604645,
+        "roughness_gain": 0.36,
+        "paint": false
+      },
+      "Chassis": {
+        "mask": "Exterior",
+        "layers": [
+          [
+            "R",
+            "DirtAmount",
+            0.46,
+            [
+              0.081,
+              0.061,
+              0.042,
+              1
+            ]
+          ],
+          [
+            "G",
+            "PaintWear",
+            0.74,
+            [
+              0.36,
+              0.33,
+              0.28,
+              1
+            ]
+          ]
+        ],
+        "roughness": 0.6000000238418579,
+        "roughness_gain": 0.36,
+        "paint": false
+      },
+      "Spring": {
+        "mask": "Exterior",
+        "layers": [
+          [
+            "R",
+            "DirtAmount",
+            0.94,
+            [
+              0.15,
+              0.112,
+              0.076,
+              1
+            ]
+          ],
+          [
+            "G",
+            "PaintWear",
+            0.74,
+            [
+              0.36,
+              0.33,
+              0.28,
+              1
+            ]
+          ]
+        ],
+        "roughness": 0.44999998807907104,
+        "roughness_gain": 0.36,
+        "paint": false
+      },
+      "Damper": {
+        "mask": "Exterior",
+        "layers": [
+          [
+            "R",
+            "DirtAmount",
+            0.94,
+            [
+              0.15,
+              0.112,
+              0.076,
+              1
+            ]
+          ],
+          [
+            "G",
+            "PaintWear",
+            0.74,
+            [
+              0.36,
+              0.33,
+              0.28,
+              1
+            ]
+          ]
+        ],
+        "roughness": 0.4000000059604645,
+        "roughness_gain": 0.36,
+        "paint": false
+      },
+      "Pad": {
+        "mask": "Exterior",
+        "layers": [
+          [
+            "R",
+            "DirtAmount",
+            0.94,
+            [
+              0.15,
+              0.112,
+              0.076,
+              1
+            ]
+          ],
+          [
+            "G",
+            "PaintWear",
+            0.74,
+            [
+              0.36,
+              0.33,
+              0.28,
+              1
+            ]
+          ]
+        ],
+        "roughness": 0.8999999761581421,
+        "roughness_gain": 0.36,
+        "paint": false
+      },
+      "Caliper_Black": {
+        "mask": "Exterior",
+        "layers": [
+          [
+            "R",
+            "DirtAmount",
+            0.94,
+            [
+              0.15,
+              0.112,
+              0.076,
+              1
+            ]
+          ],
+          [
+            "G",
+            "PaintWear",
+            0.74,
+            [
+              0.36,
+              0.33,
+              0.28,
+              1
+            ]
+          ]
+        ],
+        "roughness": 0.35,
+        "roughness_gain": 0.36,
+        "paint": false
+      },
+      "Dark": {
+        "mask": "Exterior",
+        "layers": [
+          [
+            "R",
+            "DirtAmount",
+            0.94,
+            [
+              0.15,
+              0.112,
+              0.076,
+              1
+            ]
+          ],
+          [
+            "G",
+            "PaintWear",
+            0.74,
+            [
+              0.36,
+              0.33,
+              0.28,
+              1
+            ]
+          ]
+        ],
+        "roughness": 0.6000000238418579,
+        "roughness_gain": 0.36,
+        "paint": false
+      },
+      "Lens": {
+        "mask": "Exterior",
+        "layers": [
+          [
+            "R",
+            "GlassDirt",
+            0.095,
+            [
+              0.24,
+              0.222,
+              0.18,
+              1
+            ]
+          ],
+          [
+            "G",
+            "GlassDirt",
+            0.11,
+            [
+              0.56,
+              0.54,
+              0.49,
+              1
+            ]
+          ]
+        ],
+        "roughness": 0.18,
+        "roughness_gain": 0.16,
+        "paint": false
+      },
+      "Lens_Red": {
+        "mask": "Exterior",
+        "layers": [
+          [
+            "R",
+            "GlassDirt",
+            0.095,
+            [
+              0.24,
+              0.222,
+              0.18,
+              1
+            ]
+          ],
+          [
+            "G",
+            "GlassDirt",
+            0.11,
+            [
+              0.56,
+              0.54,
+              0.49,
+              1
+            ]
+          ]
+        ],
+        "roughness": 0.18,
+        "roughness_gain": 0.16,
+        "paint": false
+      },
+      "Lamp_Black": {
+        "mask": "Exterior",
+        "layers": [
+          [
+            "R",
+            "DirtAmount",
+            0.94,
+            [
+              0.15,
+              0.112,
+              0.076,
+              1
+            ]
+          ],
+          [
+            "G",
+            "PaintWear",
+            0.74,
+            [
+              0.36,
+              0.33,
+              0.28,
+              1
+            ]
+          ]
+        ],
+        "roughness": 0.35,
+        "roughness_gain": 0.36,
+        "paint": false
+      },
+      "Lamp_Wall": {
+        "mask": "Exterior",
+        "layers": [
+          [
+            "R",
+            "DirtAmount",
+            0.94,
+            [
+              0.15,
+              0.112,
+              0.076,
+              1
+            ]
+          ],
+          [
+            "G",
+            "PaintWear",
+            0.74,
+            [
+              0.36,
+              0.33,
+              0.28,
+              1
+            ]
+          ]
+        ],
+        "roughness": 0.35,
+        "roughness_gain": 0.36,
+        "paint": false
+      },
+      "Lamp_RedDark": null,
+      "LED_Red": null,
+      "LED": null,
+      "Lamp_Amber": null,
+      "Projector": null,
+      "Reflector": null,
+      "Grille_Frame": {
+        "mask": "Exterior",
+        "layers": [
+          [
+            "R",
+            "DirtAmount",
+            0.94,
+            [
+              0.15,
+              0.112,
+              0.076,
+              1
+            ]
+          ],
+          [
+            "G",
+            "PaintWear",
+            0.74,
+            [
+              0.36,
+              0.33,
+              0.28,
+              1
+            ]
+          ]
+        ],
+        "roughness": 0.4000000059604645,
+        "roughness_gain": 0.36,
+        "paint": false
+      },
+      "Mesh_Hex": {
+        "mask": "Exterior",
+        "layers": [
+          [
+            "R",
+            "DirtAmount",
+            0.94,
+            [
+              0.15,
+              0.112,
+              0.076,
+              1
+            ]
+          ],
+          [
+            "G",
+            "PaintWear",
+            0.74,
+            [
+              0.36,
+              0.33,
+              0.28,
+              1
+            ]
+          ]
+        ],
+        "roughness": 0.4000000059604645,
+        "roughness_gain": 0.36,
+        "paint": false
+      },
+      "Mesh_Chrome": {
+        "mask": "Exterior",
+        "layers": [
+          [
+            "R",
+            "DirtAmount",
+            0.94,
+            [
+              0.15,
+              0.112,
+              0.076,
+              1
+            ]
+          ],
+          [
+            "G",
+            "PaintWear",
+            0.74,
+            [
+              0.36,
+              0.33,
+              0.28,
+              1
+            ]
+          ]
+        ],
+        "roughness": 0.35,
+        "roughness_gain": 0.36,
+        "paint": false
+      },
+      "Mirror": null,
+      "Mirror_Case": {
+        "mask": "Exterior",
+        "layers": [
+          [
+            "R",
+            "DirtAmount",
+            0.94,
+            [
+              0.15,
+              0.112,
+              0.076,
+              1
+            ]
+          ],
+          [
+            "G",
+            "PaintWear",
+            0.74,
+            [
+              0.36,
+              0.33,
+              0.28,
+              1
+            ]
+          ]
+        ],
+        "roughness": 0.5,
+        "roughness_gain": 0.36,
+        "paint": false
+      },
+      "Plate": {
+        "mask": "Exterior",
+        "layers": [
+          [
+            "R",
+            "DirtAmount",
+            0.94,
+            [
+              0.15,
+              0.112,
+              0.076,
+              1
+            ]
+          ],
+          [
+            "G",
+            "PaintWear",
+            0.74,
+            [
+              0.36,
+              0.33,
+              0.28,
+              1
+            ]
+          ]
+        ],
+        "roughness": 0.44999998807907104,
+        "roughness_gain": 0.36,
+        "paint": false
+      },
+      "Plate_Back": {
+        "mask": "Exterior",
+        "layers": [
+          [
+            "R",
+            "DirtAmount",
+            0.94,
+            [
+              0.15,
+              0.112,
+              0.076,
+              1
+            ]
+          ],
+          [
+            "G",
+            "PaintWear",
+            0.74,
+            [
+              0.36,
+              0.33,
+              0.28,
+              1
+            ]
+          ]
+        ],
+        "roughness": 0.4000000059604645,
+        "roughness_gain": 0.36,
+        "paint": false
+      },
+      "Trim": {
+        "mask": "Cabin",
+        "layers": [
+          [
+            "R",
+            "InteriorWear",
+            0.48,
+            [
+              0.089,
+              0.055,
+              0.031,
+              1
+            ]
+          ],
+          [
+            "G",
+            "InteriorWear",
+            0.52,
+            [
+              0.34,
+              0.28,
+              0.22,
+              1
+            ]
+          ]
+        ],
+        "roughness": 0.68,
+        "roughness_gain": 0.19,
+        "paint": false
+      },
+      "Skin": {
+        "mask": "Cabin",
+        "layers": [
+          [
+            "R",
+            "InteriorWear",
+            0.48,
+            [
+              0.089,
+              0.055,
+              0.031,
+              1
+            ]
+          ],
+          [
+            "G",
+            "InteriorWear",
+            0.52,
+            [
+              0.34,
+              0.28,
+              0.22,
+              1
+            ]
+          ]
+        ],
+        "roughness": 0.68,
+        "roughness_gain": 0.19,
+        "paint": false
+      },
+      "Carpet": {
+        "mask": "Cabin",
+        "layers": [
+          [
+            "R",
+            "InteriorWear",
+            0.48,
+            [
+              0.089,
+              0.055,
+              0.031,
+              1
+            ]
+          ],
+          [
+            "G",
+            "InteriorWear",
+            0.52,
+            [
+              0.34,
+              0.28,
+              0.22,
+              1
+            ]
+          ],
+          [
+            "B",
+            "InteriorWear",
+            0.83,
+            [
+              0.125,
+              0.089,
+              0.057,
+              1
+            ]
+          ]
+        ],
+        "roughness": 0.68,
+        "roughness_gain": 0.19,
+        "paint": false
+      },
+      "Headliner": {
+        "mask": "Cabin",
+        "layers": [
+          [
+            "R",
+            "InteriorWear",
+            0.48,
+            [
+              0.089,
+              0.055,
+              0.031,
+              1
+            ]
+          ],
+          [
+            "G",
+            "InteriorWear",
+            0.52,
+            [
+              0.34,
+              0.28,
+              0.22,
+              1
+            ]
+          ]
+        ],
+        "roughness": 0.68,
+        "roughness_gain": 0.19,
+        "paint": false
+      },
+      "Seat_Cream": {
+        "mask": "Cabin",
+        "layers": [
+          [
+            "R",
+            "InteriorWear",
+            0.82,
+            [
+              0.089,
+              0.055,
+              0.031,
+              1
+            ]
+          ],
+          [
+            "G",
+            "InteriorWear",
+            0.71,
+            [
+              0.046,
+              0.029,
+              0.019,
+              1
+            ]
+          ]
+        ],
+        "roughness": 0.68,
+        "roughness_gain": 0.19,
+        "paint": false
+      },
+      "Seat_Insert_Cream": {
+        "mask": "Cabin",
+        "layers": [
+          [
+            "R",
+            "InteriorWear",
+            0.82,
+            [
+              0.089,
+              0.055,
+              0.031,
+              1
+            ]
+          ],
+          [
+            "G",
+            "InteriorWear",
+            0.71,
+            [
+              0.046,
+              0.029,
+              0.019,
+              1
+            ]
+          ]
+        ],
+        "roughness": 0.68,
+        "roughness_gain": 0.19,
+        "paint": false
+      },
+      "Wood": {
+        "mask": "Cabin",
+        "layers": [
+          [
+            "R",
+            "InteriorWear",
+            0.48,
+            [
+              0.089,
+              0.055,
+              0.031,
+              1
+            ]
+          ],
+          [
+            "G",
+            "InteriorWear",
+            0.52,
+            [
+              0.34,
+              0.28,
+              0.22,
+              1
+            ]
+          ]
+        ],
+        "roughness": 0.52,
+        "roughness_gain": 0.19,
+        "paint": false
+      },
+      "Screens": null,
+      "Screen_Edge": {
+        "mask": "Cabin",
+        "layers": [
+          [
+            "R",
+            "InteriorWear",
+            0.48,
+            [
+              0.089,
+              0.055,
+              0.031,
+              1
+            ]
+          ],
+          [
+            "G",
+            "InteriorWear",
+            0.52,
+            [
+              0.34,
+              0.28,
+              0.22,
+              1
+            ]
+          ]
+        ],
+        "roughness": 0.68,
+        "roughness_gain": 0.19,
+        "paint": false
+      },
+      "Speaker": {
+        "mask": "Cabin",
+        "layers": [
+          [
+            "R",
+            "InteriorWear",
+            0.48,
+            [
+              0.089,
+              0.055,
+              0.031,
+              1
+            ]
+          ],
+          [
+            "G",
+            "InteriorWear",
+            0.52,
+            [
+              0.34,
+              0.28,
+              0.22,
+              1
+            ]
+          ]
+        ],
+        "roughness": 0.68,
+        "roughness_gain": 0.19,
+        "paint": false
+      },
+      "Belt": {
+        "mask": "Cabin",
+        "layers": [
+          [
+            "R",
+            "InteriorWear",
+            0.48,
+            [
+              0.089,
+              0.055,
+              0.031,
+              1
+            ]
+          ],
+          [
+            "G",
+            "InteriorWear",
+            0.52,
+            [
+              0.34,
+              0.28,
+              0.22,
+              1
+            ]
+          ]
+        ],
+        "roughness": 0.68,
+        "roughness_gain": 0.19,
+        "paint": false
+      },
+      "Belt_Red": {
+        "mask": "Cabin",
+        "layers": [
+          [
+            "R",
+            "InteriorWear",
+            0.48,
+            [
+              0.089,
+              0.055,
+              0.031,
+              1
+            ]
+          ],
+          [
+            "G",
+            "InteriorWear",
+            0.52,
+            [
+              0.34,
+              0.28,
+              0.22,
+              1
+            ]
+          ]
+        ],
+        "roughness": 0.68,
+        "roughness_gain": 0.19,
+        "paint": false
+      },
+      "Pedal": {
+        "mask": "Cabin",
+        "layers": [
+          [
+            "R",
+            "InteriorWear",
+            0.48,
+            [
+              0.089,
+              0.055,
+              0.031,
+              1
+            ]
+          ],
+          [
+            "G",
+            "InteriorWear",
+            0.52,
+            [
+              0.34,
+              0.28,
+              0.22,
+              1
+            ]
+          ],
+          [
+            "B",
+            "InteriorWear",
+            0.83,
+            [
+              0.125,
+              0.089,
+              0.057,
+              1
+            ]
+          ]
+        ],
+        "roughness": 0.68,
+        "roughness_gain": 0.19,
+        "paint": false
+      }
+    },
+    "Wheel": {
+      "Bolt": {
+        "mask": "Wheel",
+        "layers": [
+          [
+            "R",
+            "DirtAmount",
+            0.94,
+            [
+              0.15,
+              0.112,
+              0.076,
+              1
+            ]
+          ],
+          [
+            "G",
+            "PaintWear",
+            0.74,
+            [
+              0.36,
+              0.33,
+              0.28,
+              1
+            ]
+          ],
+          [
+            "B",
+            "RustAmount",
+            0.97,
+            [
+              0.142,
+              0.035,
+              0.009,
+              1
+            ]
+          ]
+        ],
+        "roughness": 0.35,
+        "roughness_gain": 0.36,
+        "paint": false
+      },
+      "Alloy": {
+        "mask": "Wheel",
+        "layers": [
+          [
+            "R",
+            "DirtAmount",
+            0.94,
+            [
+              0.15,
+              0.112,
+              0.076,
+              1
+            ]
+          ],
+          [
+            "G",
+            "PaintWear",
+            0.74,
+            [
+              0.36,
+              0.33,
+              0.28,
+              1
+            ]
+          ],
+          [
+            "B",
+            "RustAmount",
+            0.97,
+            [
+              0.142,
+              0.035,
+              0.009,
+              1
+            ]
+          ]
+        ],
+        "roughness": 0.35,
+        "roughness_gain": 0.36,
+        "paint": false
+      },
+      "Alloy_Dark": {
+        "mask": "Wheel",
+        "layers": [
+          [
+            "R",
+            "DirtAmount",
+            0.94,
+            [
+              0.15,
+              0.112,
+              0.076,
+              1
+            ]
+          ],
+          [
+            "G",
+            "PaintWear",
+            0.74,
+            [
+              0.36,
+              0.33,
+              0.28,
+              1
+            ]
+          ],
+          [
+            "B",
+            "RustAmount",
+            0.97,
+            [
+              0.142,
+              0.035,
+              0.009,
+              1
+            ]
+          ]
+        ],
+        "roughness": 0.3799999952316284,
+        "roughness_gain": 0.36,
+        "paint": false
+      },
+      "Cap": {
+        "mask": "Wheel",
+        "layers": [
+          [
+            "R",
+            "DirtAmount",
+            0.94,
+            [
+              0.15,
+              0.112,
+              0.076,
+              1
+            ]
+          ],
+          [
+            "G",
+            "PaintWear",
+            0.74,
+            [
+              0.36,
+              0.33,
+              0.28,
+              1
+            ]
+          ]
+        ],
+        "roughness": 0.35,
+        "roughness_gain": 0.36,
+        "paint": false
+      },
+      "Disc": {
+        "mask": "Wheel",
+        "layers": [
+          [
+            "R",
+            "DirtAmount",
+            0.94,
+            [
+              0.15,
+              0.112,
+              0.076,
+              1
+            ]
+          ],
+          [
+            "G",
+            "PaintWear",
+            0.74,
+            [
+              0.36,
+              0.33,
+              0.28,
+              1
+            ]
+          ]
+        ],
+        "roughness": 0.35,
+        "roughness_gain": 0.36,
+        "paint": false
+      },
+      "Disc_Hat": {
+        "mask": "Wheel",
+        "layers": [
+          [
+            "R",
+            "DirtAmount",
+            0.94,
+            [
+              0.15,
+              0.112,
+              0.076,
+              1
+            ]
+          ],
+          [
+            "G",
+            "PaintWear",
+            0.74,
+            [
+              0.36,
+              0.33,
+              0.28,
+              1
+            ]
+          ]
+        ],
+        "roughness": 0.44999998807907104,
+        "roughness_gain": 0.36,
+        "paint": false
+      },
+      "Dark": {
+        "mask": "Wheel",
+        "layers": [
+          [
+            "R",
+            "DirtAmount",
+            0.94,
+            [
+              0.15,
+              0.112,
+              0.076,
+              1
+            ]
+          ],
+          [
+            "G",
+            "PaintWear",
+            0.74,
+            [
+              0.36,
+              0.33,
+              0.28,
+              1
+            ]
+          ]
+        ],
+        "roughness": 0.6000000238418579,
+        "roughness_gain": 0.36,
+        "paint": false
+      },
+      "Tyre": {
+        "mask": "Wheel",
+        "layers": [
+          [
+            "R",
+            "DirtAmount",
+            0.46,
+            [
+              0.081,
+              0.061,
+              0.042,
+              1
+            ]
+          ],
+          [
+            "G",
+            "PaintWear",
+            0.18,
+            [
+              0.36,
+              0.33,
+              0.28,
+              1
+            ]
+          ]
+        ],
+        "roughness": 0.9200000166893005,
+        "roughness_gain": 0.36,
+        "paint": false
+      },
+      "Tread_Car": {
+        "mask": "Wheel",
+        "layers": [
+          [
+            "R",
+            "DirtAmount",
+            0.46,
+            [
+              0.081,
+              0.061,
+              0.042,
+              1
+            ]
+          ],
+          [
+            "G",
+            "PaintWear",
+            0.18,
+            [
+              0.36,
+              0.33,
+              0.28,
+              1
+            ]
+          ]
+        ],
+        "roughness": 0.9300000071525574,
+        "roughness_gain": 0.36,
+        "paint": false
+      },
+      "Sidewall": {
+        "mask": "Wheel",
+        "layers": [
+          [
+            "R",
+            "DirtAmount",
+            0.46,
+            [
+              0.081,
+              0.061,
+              0.042,
+              1
+            ]
+          ],
+          [
+            "G",
+            "PaintWear",
+            0.18,
+            [
+              0.36,
+              0.33,
+              0.28,
+              1
+            ]
+          ]
+        ],
+        "roughness": 0.8999999761581421,
+        "roughness_gain": 0.36,
+        "paint": false
+      }
+    },
+    "Steering": {
+      "Chrome": {
+        "mask": "Grip",
+        "layers": [
+          [
+            "R",
+            "InteriorWear",
+            0.48,
+            [
+              0.089,
+              0.055,
+              0.031,
+              1
+            ]
+          ],
+          [
+            "G",
+            "InteriorWear",
+            0.52,
+            [
+              0.34,
+              0.28,
+              0.22,
+              1
+            ]
+          ]
+        ],
+        "roughness": 0.32,
+        "roughness_gain": 0.36,
+        "paint": false
+      },
+      "Trim": {
+        "mask": "Grip",
+        "layers": [
+          [
+            "R",
+            "InteriorWear",
+            0.48,
+            [
+              0.089,
+              0.055,
+              0.031,
+              1
+            ]
+          ],
+          [
+            "G",
+            "InteriorWear",
+            0.52,
+            [
+              0.34,
+              0.28,
+              0.22,
+              1
+            ]
+          ]
+        ],
+        "roughness": 0.32,
+        "roughness_gain": 0.36,
+        "paint": false
+      }
+    },
+    "Glass": {
+      "Glass": {
+        "mask": "Exterior",
+        "layers": [
+          [
+            "R",
+            "GlassDirt",
+            0.095,
+            [
+              0.24,
+              0.222,
+              0.18,
+              1
+            ]
+          ],
+          [
+            "G",
+            "GlassDirt",
+            0.11,
+            [
+              0.56,
+              0.54,
+              0.49,
+              1
+            ]
+          ]
+        ],
+        "roughness": 0.055,
+        "roughness_gain": 0.16,
+        "paint": false
+      },
+      "Glass_Dark": {
+        "mask": "Exterior",
+        "layers": [
+          [
+            "R",
+            "GlassDirt",
+            0.095,
+            [
+              0.24,
+              0.222,
+              0.18,
+              1
+            ]
+          ],
+          [
+            "G",
+            "GlassDirt",
+            0.11,
+            [
+              0.56,
+              0.54,
+              0.49,
+              1
+            ]
+          ]
+        ],
+        "roughness": 0.055,
+        "roughness_gain": 0.16,
+        "paint": false
+      }
+    }
+  }
+}

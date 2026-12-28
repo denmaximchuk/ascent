@@ -1,0 +1,419 @@
+{
+  "source_sha256": "40990c9f7c06e5407d8f52186ec2a393322e339acfaf88cd8a50e382daa5f8b8",
+  "blender": "5.3.1",
+  "dimensions_cm": [
+    496.4591979980469,
+    235.40370178222656,
+    184.81100463867188
+  ],
+  "parts": {
+    "Body": {
+      "triangles": 114957,
+      "materials": [
+        "Paint_Pearl",
+        "Gap",
+        "Arch",
+        "Under",
+        "Seal",
+        "Plastic",
+        "Piano",
+        "Wiper",
+        "Frit",
+        "Chrome",
+        "Satin",
+        "Steel",
+        "Bolt",
+        "Cast",
+        "Exhaust",
+        "Chassis",
+        "Spring",
+        "Damper",
+        "Pad",
+        "Caliper_Black",
+        "Dark",
+        "Lens",
+        "Lens_Red",
+        "Lamp_Black",
+        "Lamp_Wall",
+        "Lamp_RedDark",
+        "LED_Red",
+        "LED",
+        "Lamp_Amber",
+        "Projector",
+        "Reflector",
+        "Grille_Frame",
+        "Mesh_Hex",
+        "Mesh_Chrome",
+        "Mirror",
+        "Mirror_Case",
+        "Plate",
+        "Plate_Back",
+        "Trim",
+        "Skin",
+        "Carpet",
+        "Headliner",
+        "Seat_Cream",
+        "Seat_Insert_Cream",
+        "Wood",
+        "Screens",
+        "Screen_Edge",
+        "Speaker",
+        "Belt",
+        "Belt_Red",
+        "Pedal"
+      ],
+      "bounds_cm": [
+        [
+          -252.847,
+          -117.7019,
+          22.9073
+        ],
+        [
+          243.6122,
+          117.7019,
+          184.811
+        ]
+      ]
+    },
+    "Glass": {
+      "triangles": 3386,
+      "materials": [
+        "Glass",
+        "Glass_Dark"
+      ],
+      "bounds_cm": [
+        [
+          -241.3386,
+          -87.0362,
+          110.1324
+        ],
+        [
+          90.0254,
+          87.0362,
+          183.7281
+        ]
+      ]
+    },
+    "Wheel": {
+      "triangles": 9307,
+      "materials": [
+        "Bolt",
+        "Alloy",
+        "Alloy_Dark",
+        "Cap",
+        "Disc",
+        "Disc_Hat",
+        "Dark",
+        "Tyre",
+        "Tread_Car",
+        "Sidewall"
+      ],
+      "bounds_cm": [
+        [
+          -39.0,
+          -15.0208,
+          -39.0
+        ],
+        [
+          39.0,
+          15.0208,
+          39.0
+        ]
+      ]
+    },
+    "Steering": {
+      "triangles": 1588,
+      "materials": [
+        "Chrome",
+        "Trim"
+      ],
+      "bounds_cm": [
+        [
+          -2.35,
+          -20.65,
+          -20.65
+        ],
+        [
+          4.0,
+          20.65,
+          20.65
+        ]
+      ]
+    }
+  },
+  "placements": {
+    "Body": {
+      "part": "Body",
+      "bone": "Root",
+      "ue_cm": [
+        0.0,
+        -0.0,
+        0.0
+      ],
+      "blender_matrix_cm": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    "Wheel_FL": {
+      "part": "Wheel",
+      "bone": "Phys_Wheel_FL",
+      "ue_cm": [
+        147.0,
+        -84.5,
+        39.0
+      ],
+      "blender_matrix_cm": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          147.000015
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          84.499992
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          39.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    "Wheel_FR": {
+      "part": "Wheel",
+      "bone": "Phys_Wheel_FR",
+      "ue_cm": [
+        147.0,
+        84.5,
+        39.0
+      ],
+      "blender_matrix_cm": [
+        [
+          -1.0,
+          0.0,
+          0.0,
+          146.999985
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0,
+          -84.500015
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          39.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    "Wheel_RL": {
+      "part": "Wheel",
+      "bone": "Phys_Wheel_BL",
+      "ue_cm": [
+        -150.0,
+        -85.0,
+        39.0
+      ],
+      "blender_matrix_cm": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          -149.999985
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          85.000015
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          39.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    "Wheel_RR": {
+      "part": "Wheel",
+      "bone": "Phys_Wheel_BR",
+      "ue_cm": [
+        -150.0,
+        85.0,
+        39.0
+      ],
+      "blender_matrix_cm": [
+        [
+          -1.0,
+          0.0,
+          0.0,
+          -150.000015
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0,
+          -84.999992
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          39.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    "Steering_Wheel": {
+      "part": "Steering",
+      "bone": "Root",
+      "ue_cm": [
+        34.0,
+        -41.0,
+        93.0
+      ],
+      "blender_matrix_cm": [
+        [
+          0.927184,
+          0.0,
+          0.374607,
+          34.000004
+        ],
+        [
+          0.0,
+          1.0,
+          -0.0,
+          40.999996
+        ],
+        [
+          -0.374607,
+          0.0,
+          0.927184,
+          93.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    "Glass": {
+      "part": "Glass",
+      "bone": "Root",
+      "ue_cm": [
+        0.0,
+        -0.0,
+        0.0
+      ],
+      "blender_matrix_cm": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  "bones_blender_cm": {
+    "Root": [
+      0,
+      0,
+      0
+    ],
+    "Phys_Wheel_FL": [
+      147.0,
+      84.5,
+      39.0
+    ],
+    "Phys_Wheel_FR": [
+      147.0,
+      -84.5,
+      39.0
+    ],
+    "Phys_Wheel_BL": [
+      -150.0,
+      85.0,
+      39.0
+    ],
+    "Phys_Wheel_BR": [
+      -150.0,
+      -85.0,
+      39.0
+    ]
+  },
+  "triangles": 157159
+}
