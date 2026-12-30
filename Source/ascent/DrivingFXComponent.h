@@ -37,6 +37,7 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Driving FX", meta=(ClampMin=0,ClampMax=2))
 	float Intensity = 1.f;
+	float Strokes = 1.f, SmokeScale = 1.f, SprayScale = 1.f;
 	UPROPERTY(EditDefaultsOnly, Category="Driving FX")
 	FDrivingInk Style;
 	UPROPERTY(EditDefaultsOnly, Category="Driving FX")

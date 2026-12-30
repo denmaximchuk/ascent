@@ -12,14 +12,19 @@ crossY.z=dot(SceneTextureLookup(uv+dy,14,false).rgb,luma);
 crossY.w=dot(SceneTextureLookup(uv-dy,14,false).rgb,luma);
 float4 contrast = saturate(crossY - y);
 float edge = smoothstep(.06,.32,max(max(contrast.x,contrast.y),max(contrast.z,contrast.w)));
-float paper = Grain.r - .24;
+float paper = (Grain.r - .24)*PaperWeight;
 float tone = saturate(1.11*y - .041 + paper*.048);
 float bands = tone*12.;
 float value = (floor(bands)+smoothstep(.2,.8,frac(bands)))/12.;
-value = lerp(tone,value,.58)*(1.-edge*.61);
+value = lerp(tone,value,.58)*(1.-edge*EdgeWeight);
 float3 printColor = lerp(float3(.012,.012,.018),float3(.965,.955,.922),value);
 float yellow = smoothstep(.125,.34,rgb.g-rgb.b)*smoothstep(.35,.76,y)*smoothstep(.02,.13,rgb.r-rgb.b);
 float red = smoothstep(.20,.42,rgb.r-max(rgb.g,rgb.b));
 printColor = lerp(printColor, value*float3(1.29,1.12,.62), yellow);
 printColor = lerp(printColor, float3(rgb.r*.94,value*.28,value*.22),red);
-return saturate(printColor);
+// Only the saturated traffic signal is allowed to break the red/amber print palette.
+float go = smoothstep(.16,.29,rgb.g-max(rgb.r,rgb.b));
+printColor = lerp(printColor,rgb,go);
+// Retain the unquantised plate and a delicate contour in the second district.
+float3 wash = rgb*(1.-edge*EdgeWeight) + paper*.038;
+return saturate(lerp(wash,printColor,InkWeight));

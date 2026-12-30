@@ -36,12 +36,13 @@ def dusk(spawn, finish=FINISH):
     volume = spawn(u.PostProcessVolume,0,0,0)
     volume.set_actor_label("ASCENT Painted Industrial Noir")
     volume.set_editor_property("unbound",True)
+    volume.set_editor_property("tags",[u.Name("District01"),u.Name("TierGrade")])
     post = volume.get_editor_property("settings")
     for key,value in {**GRADE,**finish}.items():
         post.set_editor_property("override_"+key,True)
         post.set_editor_property(key,value)
     volume.set_editor_property("settings",post)
-    ink=u.EditorAssetLibrary.load_asset("/Game/Gorn/Materials/M_Print")
+    ink=u.EditorAssetLibrary.load_asset("/Game/Gorn/Materials/M_TierPrint")
     assert ink
     volume.add_or_update_blendable(ink,1.)
 

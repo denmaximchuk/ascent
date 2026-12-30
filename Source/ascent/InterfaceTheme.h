@@ -5,6 +5,19 @@ struct FInterfaceTheme
 {
     FLinearColor Background, Surface, Panel, Text, Secondary, Accent, Border, Selection, Warning, Icon, Road, Block;
     float Opacity, Transition;
+    void BlendSlate(float Alpha)
+    {
+        if (Alpha<=0) return;
+        auto Tint=[Alpha](FLinearColor& Color,const TCHAR* Hex)
+        {
+            Color=FMath::Lerp(Color,FLinearColor::FromSRGBColor(FColor::FromHex(Hex)),Alpha);
+        };
+        Tint(Background,TEXT("243036")); Tint(Surface,TEXT("343E43")); Tint(Panel,TEXT("303E42"));
+        Tint(Text,TEXT("E2E9E6")); Tint(Secondary,TEXT("BDBFB9")); Tint(Accent,TEXT("A3CAAC"));
+        Tint(Border,TEXT("5F6C70")); Tint(Selection,TEXT("526660")); Tint(Warning,TEXT("D6A882"));
+        Tint(Icon,TEXT("EDF4F1")); Tint(Road,TEXT("8E9690")); Tint(Block,TEXT("445456"));
+    }
+
     static FInterfaceTheme ForTier(bool Gold)
     {
         auto C = [](const char* RGB) { return FLinearColor::FromSRGBColor(FColor::FromHex(ANSI_TO_TCHAR(RGB))); };

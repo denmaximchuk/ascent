@@ -6,6 +6,7 @@
 #include "ascentWheelFront.h"
 #include "ascentWheelRear.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Components/SpotLightComponent.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "Camera/CameraComponent.h"
 #include "EnhancedInputComponent.h"
@@ -66,7 +67,33 @@ AascentPawn::AascentPawn()
 	// get the Chaos Wheeled movement component
 	ChaosVehicleMovement = CastChecked<UChaosWheeledVehicleMovementComponent>(GetVehicleMovement());
 	CreateVehicleAudio();
+	for (int Side : {-1,1})
+	{
+		auto* Light=CreateDefaultSubobject<USpotLightComponent>(Side<0 ? TEXT("HeadlightLeft") : TEXT("HeadlightRight"));
+		Light->SetupAttachment(GetMesh());
+		Light->SetRelativeLocationAndRotation(FVector(253,Side*72,69),FRotator(-5,Side*3,0));
+		Light->SetIntensityUnits(ELightUnits::Candelas);
+		Light->SetIntensity(6800.f);
+		Light->SetLightColor(FLinearColor(1.f,.88f,.64f));
+		Light->SetInnerConeAngle(10);
+		Light->SetOuterConeAngle(25);
+		Light->SetAttenuationRadius(5600);
+		Light->SetCastShadows(true);
+		Light->SetVisibility(false);
+		Headlights.Add(Light);
+	}
+}
 
+bool AascentPawn::HasHeadlightsOn() const
+{
+	return !Headlights.IsEmpty() && Headlights[0]->IsVisible();
+}
+
+void AascentPawn::ToggleHeadlights()
+{
+	const bool bOn=!HasHeadlightsOn();
+	for (const auto& Light : Headlights) Light->SetVisibility(bOn);
+	SetLensGlow(bOn);
 }
 
 void AascentPawn::SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent)
@@ -109,6 +136,8 @@ void AascentPawn::SetupPlayerInputComponent(class UInputComponent* PlayerInputCo
 		};
 		EnhancedInputComponent->BindAction(Map(AscentKeys::Ignition, EInputActionValueType::Boolean),
 			ETriggerEvent::Started, this, &AascentPawn::ToggleIgnition);
+		EnhancedInputComponent->BindAction(Map(AscentKeys::Headlights, EInputActionValueType::Boolean),
+			ETriggerEvent::Started, this, &AascentPawn::ToggleHeadlights);
 		EnhancedInputComponent->BindAction(Map(AscentKeys::Camera, EInputActionValueType::Boolean),
 			ETriggerEvent::Started, this, &AascentPawn::DoToggleCamera);
 		EnhancedInputComponent->BindAction(Map(AscentKeys::Center, EInputActionValueType::Boolean),

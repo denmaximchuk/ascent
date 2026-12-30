@@ -10,6 +10,7 @@
 class UCameraComponent;
 class UAudioComponent;
 class USpringArmComponent;
+class USpotLightComponent;
 class UInputAction;
 class UInputMappingContext;
 class UChaosWheeledVehicleMovementComponent;
@@ -108,7 +109,12 @@ class AascentPawn : public AWheeledVehiclePawn
 	/** Cast pointer to the Chaos Vehicle movement component */
 	TObjectPtr<UChaosWheeledVehicleMovementComponent> ChaosVehicleMovement;
 
+	UPROPERTY(VisibleAnywhere, Category="Vehicle Lights")
+	TArray<TObjectPtr<USpotLightComponent>> Headlights;
+	void ToggleHeadlights();
+
 protected:
+	virtual void SetLensGlow(bool bOn) {}
 	void SetEngineLoops(const TCHAR* IdleAsset, const TCHAR* PullAsset);
 	UCameraComponent* GetHoodCamera() const { return HoodCamera; }
 	virtual void ActivateView(int32 Index);
@@ -273,6 +279,7 @@ public:
 	FORCEINLINE USpringArmComponent* GetBackSpringArm() const { return BackSpringArm; }
 	/** Returns the back camera subobject */
 	FORCEINLINE UCameraComponent* GetBackCamera() const { return BackCamera; }
+	bool HasHeadlightsOn() const;
 	/** Returns the cast Chaos Vehicle Movement subobject */
 	FORCEINLINE const TObjectPtr<UChaosWheeledVehicleMovementComponent>& GetChaosVehicleMovement() const { return ChaosVehicleMovement; }
 };

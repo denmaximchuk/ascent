@@ -15,6 +15,7 @@ public:
     UPROPERTY(Config) int32 Sensitivity = 100;
     UPROPERTY(Config) int32 Brightness = 100;
     UPROPERTY(Config) bool ReducedMotion = false;
+    UPROPERTY(Config) bool GentleCrossing = false;
 
     static UAscentSettings* Get()
     {
@@ -35,6 +36,7 @@ public:
 namespace AscentKeys
 {
     inline const FKey Ignition = EKeys::I;
+    inline const FKey Headlights = EKeys::L;
     inline const FKey Interact = EKeys::E;
     inline const FKey Camera = EKeys::C;
     inline const FKey Center = EKeys::R;

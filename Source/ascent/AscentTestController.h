@@ -19,6 +19,7 @@ public:
 	virtual void BeginPlay() override;
     bool CanInteract();
     void ToggleDebug();
+    bool IsDebugVisible() const { return DebugVisible; }
     void PauseMenu();
     UInputMappingContext* DrivingMap() const { return DrivingContexts[0]; }
     virtual void Tick(float DeltaSeconds) override;

@@ -1,6 +1,7 @@
 #include "AscentWalkGameMode.h"
 
 #include "AscentCharacter.h"
+#include "GornShadow.h"
 #include "AscentTestController.h"
 #include "ascent.h"
 #include "ascentPawn.h"
@@ -21,6 +22,18 @@ AAscentWalkGameMode::AAscentWalkGameMode()
 	TestCarClass = Muscle.Class;
 	if (!TestCarClass || FParse::Param(FCommandLine::Get(), TEXT("LuxurySUV"))) TestCarClass = SUV.Class;
 	if (!TestCarClass || FParse::Param(FCommandLine::Get(), TEXT("SportsCar"))) TestCarClass = SportsCar.Class;
+}
+
+void AAscentWalkGameMode::BeginPlay()
+{
+	Super::BeginPlay();
+	if (GetWorld()->GetMapName().EndsWith(TEXT("L_Gorn_District01")))
+	{
+		if (AActor* Crowd = GetWorld()->SpawnActor<AActor>())
+		{
+			UGornShadow::Populate(*Crowd);
+		}
+	}
 }
 
 void AAscentWalkGameMode::FinishRestartPlayer(AController* NewPlayer, const FRotator& StartRotation)

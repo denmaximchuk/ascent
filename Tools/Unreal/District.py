@@ -30,9 +30,8 @@ def beam(x,y,z,a,b,c,r,m):
     box((x+a)/2,(y+b)/2,(z+c)/2,hypot(dx,dy,dz),r,r,m,False,degrees(atan2(dy,dx)),pitch=degrees(atan2(dz,hypot(dx,dy))))
 
 
-box(0,0,0,1740,1740,1740,"Overcast",shape="Sphere")
-box(0,0,-.3,506,506,.6,"Wet",True)
-box(0,0,-1.7,1400,1400,2,"Soil",True)
+box(0,0,0,3500,3500,3500,"Overcast",shape="Sphere")
+
 
 def lamp(x,y,side=1):
     pole(x,y,0,6.4,.15,"Steel",True)
@@ -100,21 +99,9 @@ for sx in [-1,1]:
         for deg in range(5,90,20):
             a=radians(deg)
             flat(sx*(180+10*cos(a)),sy*(180+10*sin(a)),1.9,.12,"Pale",.014,90+deg*sx*sy)
-        # Outer verge follows the ring, leaving future street continuations open.
-        box(222*sx,126*sy,.055,51,242,.11,"Grass")
-        box(100*sx,222*sy,.05,190,51,.1,"Soil")
-        box(221*sx,0,.012,54,8,.014,"Asphalt")
-        box(0,221*sy,.012,8,54,.014,"Asphalt")
-        for t in range(8,246,8):
-            box(sx*249,sy*t,1,.4,8,2,"Concrete",True)
-            box(sx*t,sy*249,1,8,.4,2,"Concrete",True)
-        for t in range(26,230,33):
-            box(sx*229,t*sy,0,34,32,1.7,"Grass",shape="Sphere")
-for sign in (-1,1):
-    for k in range(-3,4):
-        box(sign*240,k*1.22,.55,.72,1.2,1.1,"Concrete",True)
-        box(k*1.22,sign*240,.55,1.2,.72,1.1,"Concrete",True)
-        flat(sign*240,k*1.22,.75,.35,"Amber",1.109)
+        # Leave the ends of the ring open to the outer districts.
+        if sx<0:
+            box(222*sx,145*sy,.055,49,45,.11,"Grass")
 
 
 def number(x,y,z,text,size=.4,face=1):
@@ -464,14 +451,13 @@ for s in [-1,1]:
             continue
         for x,y in [(s*286,j*64),(j*64,s*286)]:
             h=rng.uniform(11,28)
-            box(x,y,h/2-1,46,36,h,rng.choice(["Panel","DarkBrick","Concrete"]))
-            box(x,y,h-1,46.6,36.6,.87,"Steel")
-            for z in range(2,int(h)-2,4):
-                box(x,y,z,46.11,36.11,1.4,"Window")
+            # Keep the original random sequence for the central district.
+            rng.choice(["Panel","DarkBrick","Concrete"])
     for t in range(-177,179,16):
         if abs(t)>12:
             tree(t+plant.uniform(-5,5),s*rng.uniform(200,218),rng.uniform(6,11))
-            tree(s*rng.uniform(200,215),t+plant.uniform(-5,5),rng.uniform(6,11))
+            y_shift = -21 if s==1 and abs(t+100)<16 else 0
+            tree(s*rng.uniform(200,215),t+y_shift+plant.uniform(-5,5),rng.uniform(6,11))
 
 
 # Raised verges, short fences and cable runs keep the street edges legible.
@@ -705,7 +691,7 @@ etch=Random(344)
 
 def notice(x,y,z,w,form,face=1):
     box(x,y,z,w+.14,.12,2*w+.2,"Charcoal")
-    box(x,y+.08*face,z,w,w*2,1,"Form"+str(form),shape="Plane",roll=90,yaw=0 if face==1 else 180)
+    box(x,y+.08*face,z,w,w*2,1,"Decree"+str(form),shape="Plane",roll=90,yaw=0 if face==1 else 180)
 
 def cable(x,y,z,a,b,c,sag):
     prev=(x,y,z)
@@ -735,8 +721,8 @@ def registry(x,y,h,face):
             box(a,y,h*.21,3.8,19,h*.42,"DarkBrick")
             box(a,y,h*.42,4,19.5,1.3,"Steel")
 
-for x,y,h in [(-116,-223,82),(-36,-222,50),(68,-221,65),(141,-225,89),
-              (-145,222,70),(41,225,96),(162,224,60)]:
+for x,y,h in [(-116,-223,82),(-48,-222,50),(68,-221,65),(141,-225,89),
+              (-145,222,70),(52,225,96),(138,224,60)]:
     registry(x,y,h,1 if y>0 else -1)
 
 for x in [-154,-94,-36]:
@@ -820,7 +806,7 @@ for x in [9,64,158]:
         for j,c in enumerate("GORN"):
             box(x+face*2.15,-100-face*(j-1.5)*1.61,13.43,2.1,1,2.1,
                 "Enamel",shape="Glyph"+str(ord(c)),yaw=-90*face)
-for y in (-163,-102,-44,58,136):
+for y in (-157,-132,-44,58,136):
     h=etch.randint(44,81)
     for k in range(3):
         x=223+7*k
@@ -834,3 +820,25 @@ for y in (-163,-102,-44,58,136):
                     box(x-5.8,y+a,z,.17,.77,2.41,"Warm")
     for a in (-1,1):
         pole(222,y+6*a,h,7,1.3,"Brick")
+
+
+import BlackwoodRoad
+zone = "Border"
+def use_zone(name):
+    global zone
+    zone=name
+
+
+BlackwoodRoad.build(box, beam, pole, flat, cable, use_zone)
+
+import GornOuter
+zone = "Outer"
+GornOuter.build(box, beam, pole, flat)
+
+import GornLandmarks
+zone = "Landmarks"
+GornLandmarks.build(box,beam,pole,flat)
+
+import Blackwood
+zone = "Blackwood"
+Blackwood.build(box,beam,pole,flat,GornOuter.route)

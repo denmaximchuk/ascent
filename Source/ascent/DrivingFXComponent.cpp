@@ -168,11 +168,11 @@ void UDrivingFXComponent::TickComponent(float Dt, ELevelTick Type, FActorCompone
 	if (bRunning && !bCabin)
 	{
 		const float Load = Drive->GetThrottleInput();
-		Emit(Style.Exhaust,Car->GetActorTransform().TransformPosition(Exhaust),Breath,Ink*(4+5*Load));
+		Emit(Style.Exhaust,Car->GetActorTransform().TransformPosition(Exhaust),Breath,SmokeScale*Ink*(4+5*Load));
 		if (Load > .72f && Accel > 230 && Speed > 350)
 		{
 			Emit(Style.Acceleration,Car->GetActorLocation() - Car->GetActorForwardVector()*164
-				+ Car->GetActorRightVector()*(FMath::Sin(GetWorld()->GetTimeSeconds()*24)>0 ? 119 : -119) + FVector(0,0,55),Rush,Ink*9*Load);
+				+ Car->GetActorRightVector()*(FMath::Sin(GetWorld()->GetTimeSeconds()*24)>0 ? 119 : -119) + FVector(0,0,55),Rush,Strokes*Ink*9*Load);
 		}
 	}
 
@@ -213,16 +213,16 @@ void UDrivingFXComponent::TickComponent(float Dt, ELevelTick Type, FActorCompone
 			if (!Water)
 			{
 				const FVector Lift(0,0,38+14*FMath::Sin(7*GetWorld()->GetTimeSeconds()+I));
-				Emit(Style.Smoke,Point+Lift,C.Cloud,Ink*8*Force);
+				Emit(Style.Smoke,Point+Lift,C.Cloud,SmokeScale*Ink*8*Force);
 			}
-			Emit(Style.Drift,Point+FVector(0,0,53),C.Lines,Ink*15*Slide);
+			Emit(Style.Drift,Point+FVector(0,0,53),C.Lines,Strokes*Ink*15*Slide);
 		}
 		else C.bLinked = false;
 
 		if (Water && FMath::Abs(Speed)>480.f)
 		{
 			const float Rate = FMath::Clamp(FMath::Abs(Speed)*.009f,5.f,19.f);
-			Emit(*Water ? Style.Water : Style.Dust,Point+FVector(0,0,18),C.Spray,Ink*Rate*(1+Force));
+			Emit(*Water ? Style.Water : Style.Dust,Point+FVector(0,0,18),C.Spray,SprayScale*Ink*Rate*(1+Force));
 		}
 	}
 }
